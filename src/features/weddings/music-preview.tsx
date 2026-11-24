@@ -4,9 +4,11 @@ import { Play, Square } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useUiLanguage } from "@/components/owner-language";
-import { musicLabels, type MusicTrack } from "@/lib/music";
+import { playMusic } from "@/features/invitations/music";
+import type { InvitationContent } from "@/lib/content";
+import { musicLabels } from "@/lib/music";
 
-export function MusicPreview({ track }: { track: MusicTrack | "none" }) {
+export function MusicPreview({ track }: { track: InvitationContent["music"] }) {
   const { t } = useUiLanguage();
   const [playing, setPlaying] = useState(false);
   const stop = useRef<(() => void) | null>(null);
@@ -30,7 +32,9 @@ export function MusicPreview({ track }: { track: MusicTrack | "none" }) {
   if (track === "none") return null;
   return (
     <div className="music-preview">
-      <p>{t(musicLabels[track].mood)}</p>
+      <p>
+        {typeof track === "object" ? track.name : t(musicLabels[track].mood)}
+      </p>
       <Button
         type="button"
         variant="outline"
@@ -47,7 +51,6 @@ export function MusicPreview({ track }: { track: MusicTrack | "none" }) {
           const current = ++generation.current;
           setPlaying(true);
           try {
-            const { playMusic } = await import("@/features/invitations/music");
             const cleanup = await playMusic(track);
             if (current !== generation.current) cleanup();
             else stop.current = cleanup;

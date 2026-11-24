@@ -1,3 +1,6 @@
+export const songType = "audio/mpeg";
+export const maxSongBytes = 4 * 1024 * 1024;
+
 export const musicTracks = [
   "courtyard",
   "garden",

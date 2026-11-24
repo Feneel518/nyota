@@ -32,6 +32,7 @@ import {
   ownerResponses,
 } from "../src/server/rsvp";
 import {
+  uploadSong,
   uploadIntent,
   finalizeUpload,
   processImage,
@@ -241,6 +242,51 @@ describe.skipIf(!enabled)("Transactional PostgreSQL journeys", () => {
         count: 2,
       }),
     ).rejects.toThrow();
+  });
+  it("rejects invalid songs and references to songs in other invitations", async () => {
+    const w = await createWedding(other);
+    await expect(
+      uploadSong(other, w.id, Buffer.from("not audio")),
+    ).rejects.toMatchObject({ status: 400 });
+    const frame = Buffer.alloc(417);
+    frame.set([0xff, 0xfb, 0x90, 0xc0]);
+    const { id } = await uploadSong(
+      other,
+      w.id,
+      Buffer.concat(Array(8).fill(frame)),
+    );
+    const ownDraft = await getDraft(other, w.id);
+    const music = { assetId: id, name: "First dance.mp3" };
+    await expect(
+      saveDraft(
+        other,
+        w.id,
+        1,
+        crypto.randomUUID(),
+        { ...ownDraft.content, photos: [id] },
+        w.slug,
+      ),
+    ).rejects.toMatchObject({ status: 400 });
+    const foreign = await createWedding(owner);
+    await expect(
+      saveDraft(
+        owner,
+        foreign.id,
+        1,
+        crypto.randomUUID(),
+        { ...ownDraft.content, music },
+        foreign.slug,
+      ),
+    ).rejects.toMatchObject({ status: 400 });
+    await saveDraft(
+      other,
+      w.id,
+      1,
+      crypto.randomUUID(),
+      { ...ownDraft.content, music },
+      w.slug,
+    );
+    expect((await getDraft(other, w.id)).content.music).toEqual(music);
   });
   it("validates decoded media, strips metadata, and rejects spoofed bytes", async () => {
     const source = await sharp({

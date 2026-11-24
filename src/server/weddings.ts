@@ -1,10 +1,12 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import {
+  invitationAssetIds,
   contentSchema,
   emptyContent,
   publicationSchema,
   type InvitationContent,
 } from "@/lib/content";
+import { songType } from "@/lib/music";
 import { isActive } from "@/lib/domain";
 import { invitationSlugError } from "@/lib/invitation-url";
 import { env } from "./env";
@@ -172,10 +174,26 @@ export async function saveDraft(
         .from(drafts)
         .where(eq(drafts.weddingId, id));
       if (!previous) throw new AppError(404, "Draft not found.");
-      const ownedPhotos = await tx
+      const ownedAssets = await tx
         .select()
         .from(assets)
         .where(eq(assets.weddingId, id));
+      const song = content.music;
+      if (
+        typeof song === "object" &&
+        !ownedAssets.some(
+          (a) =>
+            a.id === song.assetId &&
+            a.ownerId === ownerId &&
+            a.type === songType &&
+            ["ready", "retained"].includes(a.status),
+        )
+      )
+        throw new AppError(
+          400,
+          "Choose a completed song from this invitation.",
+        );
+      const ownedPhotos = ownedAssets.filter((a) => a.type !== songType);
       if (
         content.photos.some(
           (photo) =>
@@ -188,8 +206,9 @@ export async function saveDraft(
         )
       )
         throw new AppError(400, "Choose only your completed photos.");
-      const removed = previous.content.photos.filter(
-        (photo) => !content.photos.includes(photo),
+      const selected = invitationAssetIds(content);
+      const removed = invitationAssetIds(previous.content).filter(
+        (id) => !selected.includes(id),
       );
       const activePhotos = ownedPhotos.filter(
         (a) =>
@@ -207,13 +226,11 @@ export async function saveDraft(
           .update(assets)
           .set({ status: "retained" })
           .where(and(eq(assets.weddingId, id), inArray(assets.id, removed)));
-      if (content.photos.length)
+      if (selected.length)
         await tx
           .update(assets)
           .set({ status: "ready" })
-          .where(
-            and(eq(assets.weddingId, id), inArray(assets.id, content.photos)),
-          );
+          .where(and(eq(assets.weddingId, id), inArray(assets.id, selected)));
       await tx.update(drafts).set({ content }).where(eq(drafts.weddingId, id));
       await syncEvents(tx, id, content);
       await tx
@@ -260,7 +277,8 @@ export async function prepareRevision(
     .where(eq(drafts.weddingId, weddingId));
   if (!draft) throw new AppError(404, "Draft not found.");
   const content = publicationSchema.parse(draft.content);
-  if (content.photos.length) {
+  const selected = invitationAssetIds(content);
+  if (selected.length) {
     const ready = await tx
       .select()
       .from(assets)
@@ -268,13 +286,13 @@ export async function prepareRevision(
         and(
           eq(assets.weddingId, weddingId),
           eq(assets.status, "ready"),
-          inArray(assets.id, content.photos),
+          inArray(assets.id, selected),
         ),
       );
-    if (ready.length !== content.photos.length)
+    if (ready.length !== selected.length)
       throw new AppError(
         400,
-        "Wait for your photos to finish processing or remove them before publishing.",
+        "Wait for your uploads to finish or remove them before publishing.",
       );
   }
   const [existing] = await tx
@@ -291,11 +309,11 @@ export async function prepareRevision(
     .insert(revisions)
     .values({ weddingId, draftVersion: version, content })
     .returning();
-  if (content.photos.length)
+  if (selected.length)
     await tx
       .insert(revisionAssets)
       .values(
-        content.photos.map((assetId) => ({ assetId, revisionId: revision.id })),
+        selected.map((assetId) => ({ assetId, revisionId: revision.id })),
       );
   return revision;
 }

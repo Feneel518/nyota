@@ -1,4 +1,6 @@
 import { and, eq, inArray, lt, sql } from "drizzle-orm";
+import { invitationAssetIds } from "@/lib/content";
+import { songType } from "@/lib/music";
 import { hostingDates } from "@/lib/domain";
 import { invitationUrl } from "@/lib/invitation-url";
 import { db, type Transaction } from "./db";
@@ -96,13 +98,16 @@ async function cleanupAsset(
       .select()
       .from(drafts)
       .where(eq(drafts.weddingId, a.weddingId));
-    if (ref || draft?.content.photos.includes(id)) return;
+    if (ref || (draft && invitationAssetIds(draft.content).includes(id)))
+      return;
   }
-  for (const key of [
-    a.objectKey,
-    `${a.weddingId}/${id}/480.webp`,
-    `${a.weddingId}/${id}/1200.webp`,
-  ])
+  for (const key of a.type === songType
+    ? [a.objectKey]
+    : [
+        a.objectKey,
+        `${a.weddingId}/${id}/480.webp`,
+        `${a.weddingId}/${id}/1200.webp`,
+      ])
     await deleteObject(key);
   await tx.update(assets).set({ status: "deleted" }).where(eq(assets.id, id));
 }

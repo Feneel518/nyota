@@ -70,7 +70,7 @@ import { GujaratiAssistant } from "./gujarati-assistant";
 import { applyGujarati } from "@/lib/gujarati-translation";
 import { suggestedCoupleSlug } from "@/lib/invitation-url";
 import { DomainEditor } from "./domain-editor";
-import { musicTracks, musicLabels } from "@/lib/music";
+import { musicTracks, musicLabels, songType, maxSongBytes } from "@/lib/music";
 import { MusicPreview } from "./music-preview";
 import { Guest } from "@/features/invitations/guest";
 const stepNames = ["Couple", "Functions", "Appearance", "Review"];
@@ -99,6 +99,7 @@ export function Editor({
   const [step, setStep] = useState(0),
     [language, setLanguage] = useState<Language>(c.defaultLanguage),
     [preview, setPreview] = useState(false),
+    [uploadingSong, setUploadingSong] = useState(false),
     [uploading, setUploading] = useState(false),
     [busy, setBusy] = useState(false);
   const [conflict, setConflict] = useState<{
@@ -146,7 +147,7 @@ export function Editor({
     );
   }
   async function go(next: number) {
-    if (navigating.current) return;
+    if (navigating.current || uploadingSong) return;
     navigating.current = true;
     setChangingStep(true);
     try {
@@ -159,6 +160,42 @@ export function Editor({
       setChangingStep(false);
     }
   }
+  async function uploadSong(file: File) {
+    if (
+      !file.size ||
+      file.size > maxSongBytes ||
+      !(/\.mp3$/i.test(file.name) || file.type === songType)
+    ) {
+      toast.error(t("Choose an MP3 up to 4 MB."));
+      return;
+    }
+    setUploadingSong(true);
+    try {
+      const result = await fetch(`/api/weddings/${id}/song`, {
+        method: "POST",
+        headers: { "Content-Type": songType },
+        body: file,
+      });
+      if (!result.ok) {
+        const details = await result.json().catch(() => ({}));
+        throw new Error(details.error || "Song upload failed. Please retry.");
+      }
+      const { id: assetId } = await result.json();
+      state.update({
+        ...latest.current,
+        music: {
+          assetId,
+          name: file.name.trim().slice(0, 160) || t("Your uploaded song"),
+        },
+      });
+      await state.flush();
+    } catch (e) {
+      toast.error(t(errorMessage(e)));
+    } finally {
+      setUploadingSong(false);
+    }
+  }
+
   async function upload(file: File) {
     if (!(await state.flush())) return;
     setUploading(true);
@@ -270,6 +307,7 @@ export function Editor({
             variant="ghost"
             size="icon"
             aria-label={t("Back to invitations")}
+            disabled={uploadingSong}
             onClick={async () => {
               if (await state.flush()) router.push("/dashboard");
             }}
@@ -1093,9 +1131,11 @@ export function Editor({
               <Field>
                 <FieldLabel>{t("Music")}</FieldLabel>
                 <Select
-                  value={c.music}
+                  value={typeof c.music === "object" ? "uploaded" : c.music}
+                  disabled={uploadingSong}
                   onValueChange={(v) =>
-                    update("music", v as InvitationContent["music"])
+                    v !== "uploaded" &&
+                    update("music", v as "none" | (typeof musicTracks)[number])
                   }
                 >
                   <SelectTrigger aria-label={t("Music")}>
@@ -1104,6 +1144,11 @@ export function Editor({
                   <SelectContent>
                     <SelectGroup>
                       <SelectItem value="none">{t("No music")}</SelectItem>
+                      {typeof c.music === "object" && (
+                        <SelectItem value="uploaded">
+                          {t("Your uploaded song")}
+                        </SelectItem>
+                      )}
                       {musicTracks.map((track) => (
                         <SelectItem key={track} value={track}>
                           {t(musicLabels[track].name)}
@@ -1113,11 +1158,32 @@ export function Editor({
                   </SelectContent>
                 </Select>
                 <FieldDescription>
+                  {t("Guests can turn music on when they open the invitation.")}
+                </FieldDescription>
+                <MusicPreview
+                  key={typeof c.music === "object" ? c.music.assetId : c.music}
+                  track={c.music}
+                />
+                <FieldLabel htmlFor="song">{t("Upload your song")}</FieldLabel>
+                <Input
+                  id="song"
+                  type="file"
+                  accept=".mp3,audio/mpeg"
+                  disabled={uploadingSong}
+                  aria-describedby="song-help"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (file) void uploadSong(file);
+                  }}
+                />
+                <FieldDescription id="song-help" role="status">
                   {t(
-                    "Six original instrumental tracks. Guests choose when to turn sound on.",
+                    uploadingSong
+                      ? "Uploading your song…"
+                      : "Choose an MP3 up to 4 MB.",
                   )}
                 </FieldDescription>
-                <MusicPreview key={c.music} track={c.music} />
               </Field>
               <Field>
                 <FieldLabel htmlFor="photos">
@@ -1273,7 +1339,10 @@ export function Editor({
               </Button>
               <Button
                 disabled={
-                  busy || issues.length > 0 || domainDraft !== state.savedSlug
+                  busy ||
+                  uploadingSong ||
+                  issues.length > 0 ||
+                  domainDraft !== state.savedSlug
                 }
                 onClick={async () => {
                   setBusy(true);

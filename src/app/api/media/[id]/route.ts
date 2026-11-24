@@ -2,6 +2,8 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/server/db";
 import { assets, orders, revisionAssets, weddings } from "@/server/db/schema";
+import { songType } from "@/lib/music";
+import { songResponse } from "@/server/song-response";
 import { currentUser } from "@/server/auth";
 import { isMissingObject, readObject } from "@/server/storage";
 import { endpoint, AppError } from "@/server/security";
@@ -17,7 +19,7 @@ export async function GET(
       .where(
         and(eq(assets.id, id), inArray(assets.status, ["ready", "retained"])),
       );
-    if (!a) throw new AppError(404, "Photo unavailable.");
+    if (!a) throw new AppError(404, "Media unavailable.");
     const owner = await currentUser();
     const [published] = await db()
       .select({ id: weddings.id })
@@ -52,10 +54,15 @@ export async function GET(
         (!w.purgeAt || w.purgeAt > new Date())
       )
     )
-      throw new AppError(404, "Photo unavailable.");
+      throw new AppError(404, "Media unavailable.");
     const width =
       new URL(req.url).searchParams.get("width") === "1200" ? 1200 : 480;
     try {
+      if (a.type === songType)
+        return songResponse(
+          await readObject(a.objectKey, a.bytes),
+          req.headers.get("range"),
+        );
       return new Response(
         new Uint8Array(
           await readObject(`${a.weddingId}/${a.id}/${width}.webp`),
@@ -69,7 +76,7 @@ export async function GET(
         },
       );
     } catch (error) {
-      if (isMissingObject(error)) throw new AppError(404, "Photo unavailable.");
+      if (isMissingObject(error)) throw new AppError(404, "Media unavailable.");
       throw error;
     }
   });

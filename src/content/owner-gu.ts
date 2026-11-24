@@ -229,6 +229,17 @@ export const ownerGujarati: Record<string, string> = {
   "Classic cream": "ક્રીમ રંગનો પોશાક",
   "Garden formal": "બગીચાનો પોશાક",
   Music: "સંગીત",
+  "Upload your song": "તમારું ગીત અપલોડ કરો",
+  "Your uploaded song": "તમારું અપલોડ કરેલું ગીત",
+  "Uploading your song…": "તમારું ગીત અપલોડ થઈ રહ્યું છે…",
+  "Choose an MP3 up to 4 MB.": "૪ MB સુધીની MP3 ફાઇલ પસંદ કરો.",
+  "Guests can turn music on when they open the invitation.":
+    "મહેમાનો આમંત્રણ ખોલે ત્યારે સંગીત ચાલુ કરી શકે છે.",
+  "This file could not be read as an MP3.": "આ ફાઇલ MP3 તરીકે વાંચી શકાઈ નથી.",
+  "Song upload failed. Please retry.":
+    "ગીત અપલોડ થઈ શક્યું નથી. ફરી પ્રયાસ કરો.",
+  "Too many song uploads. Please try again later.":
+    "ઘણાં ગીતો અપલોડ થયાં છે. થોડી વાર પછી ફરી પ્રયાસ કરો.",
   "No music": "સંગીત વિના",
   "Courtyard melody": "આંગણાની ધૂન",
   "Garden at dusk": "સાંજનો બગીચો",

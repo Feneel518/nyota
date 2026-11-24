@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { z } from "zod";
 import QRCode from "qrcode";
 import { requireUser } from "@/server/auth";
@@ -19,7 +19,13 @@ import {
   verifyCallback,
 } from "@/server/billing";
 import { deleteResponse, ownerResponses } from "@/server/rsvp";
-import { finalizeUpload, removeAsset, uploadIntent } from "@/server/media";
+import { songType, maxSongBytes } from "@/lib/music";
+import {
+  uploadSong,
+  finalizeUpload,
+  removeAsset,
+  uploadIntent,
+} from "@/server/media";
 import { writeObject } from "@/server/storage";
 import { runJobs } from "@/server/jobs";
 import {
@@ -54,7 +60,7 @@ export async function GET(req: Request, ctx: Context) {
         await db()
           .select({ id: assets.id, status: assets.status, error: assets.error })
           .from(assets)
-          .where(eq(assets.weddingId, id)),
+          .where(and(eq(assets.weddingId, id), ne(assets.type, songType))),
       );
     if (action === "responses")
       return response(
@@ -156,6 +162,15 @@ export async function POST(req: Request, ctx: Context) {
     z.uuid().parse(id);
     await ownerWedding(user.id, id);
     await rateLimitRequest(req, `owner:${action}`, 90, user.id);
+    if (action === "song") {
+      await rateLimitRequest(req, "song-upload", 6, user.id);
+      if (req.headers.get("content-type") !== songType)
+        throw new AppError(415, "Choose an MP3 up to 4 MB.");
+      return response(
+        await uploadSong(user.id, id, await boundedBody(req, maxSongBytes)),
+        201,
+      );
+    }
     const data = await body(req);
     if (action === "draft") {
       const input = z
@@ -281,6 +296,7 @@ export async function PUT(req: Request, ctx: Context) {
           eq(assets.id, assetId),
           eq(assets.weddingId, id),
           eq(assets.ownerId, user.id),
+          ne(assets.type, songType),
           eq(assets.status, "pending"),
         ),
       );

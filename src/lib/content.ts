@@ -119,7 +119,10 @@ export const contentSchema = z
         .min(0)
         .max(outfitOptions.length - 1),
     ]),
-    music: z.enum(["none", ...musicTracks]),
+    music: z.union([
+      z.enum(["none", ...musicTracks]),
+      z.object({ assetId: z.uuid(), name: z.string().trim().min(1).max(160) }),
+    ]),
     photos: z
       .array(z.string().uuid())
       .max(5)
@@ -166,6 +169,11 @@ export const contentSchema = z
       });
   });
 export type InvitationContent = z.infer<typeof contentSchema>;
+export function invitationAssetIds(content: InvitationContent) {
+  return typeof content.music === "object"
+    ? [...content.photos, content.music.assetId]
+    : content.photos;
+}
 export type WeddingEvent = InvitationContent["events"][number];
 // Older invitations have no animation field. Match both languages regardless
 // of the guest's selected language, and allow the owner to override custom titles.

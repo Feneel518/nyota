@@ -176,6 +176,34 @@ test("real magic link → persisted draft → local verified publication → RSV
       .getByRole("button", { name: "Stop preview", exact: true })
       .click();
   }
+  // A second of MPEG-1 Layer III silence, 128 kbps at 44.1 kHz.
+  const frame = Buffer.alloc(417);
+  frame.set([0xff, 0xfb, 0x90, 0xc0]);
+  const song = Buffer.concat(Array(40).fill(frame));
+  const upload = page.waitForResponse(
+    (r) => r.url().endsWith("/song") && r.request().method() === "POST",
+  );
+  await page.getByLabel("Upload your song").setInputFiles({
+    name: "First dance.mp3",
+    mimeType: "audio/mpeg",
+    buffer: song,
+  });
+  const uploaded = await upload;
+  expect(uploaded.status()).toBe(201);
+  const mediaPath = `/api/media/${(await uploaded.json()).id}`;
+  await expect(page.getByText("First dance.mp3")).toBeVisible();
+  const anonymous = await browser.newContext();
+  expect(
+    (await anonymous.request.get(new URL(mediaPath, page.url()).href)).status(),
+  ).toBe(404);
+  await anonymous.close();
+  await page
+    .getByRole("button", { name: "Preview music", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Stop preview", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Stop preview", exact: true }).click();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page.getByText("Ready for your final preview")).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -200,9 +228,16 @@ test("real magic link → persisted draft → local verified publication → RSV
   await page
     .getByRole("button", { name: "Complete local test payment" })
     .click();
-  await expect(
-    page.getByText("Your invitation is published", { exact: true }),
-  ).toBeVisible();
+  const published = page.getByText("Your invitation is published", {
+    exact: true,
+  });
+  const checkStatus = page.getByRole("button", {
+    name: "Check publication status",
+  });
+  // Earlier fixtures can leave jobs ahead of this order in the local queue.
+  await expect(published.or(checkStatus)).toBeVisible();
+  if (await checkStatus.isVisible()) await checkStatus.click();
+  await expect(published).toBeVisible();
   const publicUrl = await page
     .locator('a[target="_blank"]')
     .first()
@@ -220,6 +255,19 @@ test("real magic link → persisted draft → local verified publication → RSV
   await expect(
     guestPage.getByRole("heading", { name: "Aarya & Dev" }),
   ).toBeVisible();
+  const mediaUrl = new URL(mediaPath, guestPage.url()).href;
+  const audio = await guestPage.request.get(mediaUrl, {
+    headers: { Range: "bytes=0-15" },
+  });
+  expect(audio.status()).toBe(206);
+  expect(audio.headers()["content-type"]).toBe("audio/mpeg");
+  expect(await audio.body()).toEqual(song.subarray(0, 16));
+  const playRequest = guestPage.waitForResponse(
+    (r) => r.url() === mediaUrl && r.ok(),
+  );
+  await guestPage.getByRole("button", { name: "Turn music on" }).click();
+  await playRequest;
+  await guestPage.getByRole("button", { name: "Turn music off" }).click();
   await guestPage.getByLabel("Family or group name").fill("Patel family");
   await guestPage.getByRole("checkbox").check();
   await guestPage.getByLabel("People: The wedding").fill("4");

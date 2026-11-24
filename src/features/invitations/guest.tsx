@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Pre-sized private media must bypass a shared image optimizer to respect invitation expiry. */
 import Link from "next/link";
+import { playMusic } from "./music";
 import Adventure from "./scenes";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -112,7 +113,6 @@ export function Guest({
     const generation = ++musicGeneration.current;
     setSound(true);
     try {
-      const { playMusic } = await import("./music");
       const stop = await playMusic(content.music);
       if (generation !== musicGeneration.current) stop();
       else stopMusic.current = stop;

@@ -39,7 +39,23 @@ export const scores: Record<
     rhythm: true,
   },
 };
-export async function playMusic(track: MusicTrack) {
+export async function playMusic(track: MusicTrack | { assetId: string }) {
+  if (typeof track === "object") {
+    const audio = new Audio(`/api/media/${track.assetId}`);
+    audio.loop = true;
+    const stop = () => {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+    };
+    try {
+      await audio.play();
+      return stop;
+    } catch (error) {
+      stop();
+      throw error;
+    }
+  }
   const context = new AudioContext();
   try {
     await context.resume();
