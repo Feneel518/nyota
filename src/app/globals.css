@@ -113,6 +113,90 @@
   --brass: #ae8b51;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Illustrated motion. Idle loops breathe on sine curves; arrivals land on springs. */
+  --ease-sine: cubic-bezier(0.37, 0, 0.63, 1);
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-arrive: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-lift: cubic-bezier(0.33, 0, 0.2, 1);
+  --ease-gravity: cubic-bezier(0.55, 0, 0.85, 0.36);
+  --spring: linear(
+    0,
+    0.0413,
+    0.1469,
+    0.2912,
+    0.4525,
+    0.6136,
+    0.7619,
+    0.8891,
+    0.991,
+    1.0662,
+    1.1161,
+    1.1435,
+    1.1523,
+    1.1467,
+    1.1312,
+    1.1095,
+    1.085,
+    1.0604,
+    1.0376,
+    1.018,
+    1.0022,
+    0.9905,
+    0.9827,
+    0.9783,
+    0.9768,
+    0.9775,
+    0.9798,
+    0.9831,
+    0.9868,
+    0.9906,
+    0.9941,
+    0.9971,
+    0.9995,
+    1.0013,
+    1.0026,
+    1.0033,
+    1.0035,
+    1.0034,
+    1.0031,
+    1.0026,
+    1
+  );
+  --settle: linear(
+    0,
+    0.0271,
+    0.0946,
+    0.1857,
+    0.2878,
+    0.3922,
+    0.4928,
+    0.5858,
+    0.6689,
+    0.7412,
+    0.8026,
+    0.8537,
+    0.8952,
+    0.9282,
+    0.954,
+    0.9735,
+    0.9878,
+    0.9981,
+    1.005,
+    1.0094,
+    1.0118,
+    1.0128,
+    1.0129,
+    1.0122,
+    1.0112,
+    1.0099,
+    1.0086,
+    1.0073,
+    1.006,
+    1.0048,
+    1.0038,
+    1.003,
+    1
+  );
   --radius: 0.625rem;
 }
 * {
@@ -1585,7 +1669,25 @@ html[data-input="keyboard"]
 /* Illustrated invitation motion: isolated SVG groups keep layout stable. */
 .character-body {
   transform-origin: 0 100px;
-  animation: character-breathe 4s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+  animation: character-breathe 4.6s var(--ease-sine) var(--phase, 0s) infinite;
+}
+/* The head moves on its own slower cycle from the neck: a figure that only bobs as one piece reads as a cut-out. */
+.character-head {
+  transform-origin: 0 9px;
+  animation: character-glance 7.4s var(--ease-sine) var(--phase, 0s) infinite;
+}
+.character-eyes {
+  transform-origin: 0 -3px;
+  animation: character-blink 5.2s linear calc(var(--phase, 0s) * 1.7) infinite;
+}
+[data-attire="baraat"] .character-head {
+  animation: none;
+}
+.character-idle .character-arm-left {
+  animation: idle-arm-left 4.6s var(--ease-sine) var(--phase, 0s) infinite;
+}
+.character-idle .character-arm-right {
+  animation: idle-arm-right 4.6s var(--ease-sine) var(--phase, 0s) infinite;
 }
 .character-arm-left {
   transform-origin: -14px 18px;
@@ -1594,10 +1696,10 @@ html[data-input="keyboard"]
   transform-origin: 14px 18px;
 }
 .character-dance .character-arm-left {
-  animation: dance-left 1.8s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+  animation: dance-left 1.8s linear infinite;
 }
 .character-dance .character-arm-right {
-  animation: dance-right 1.8s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+  animation: dance-right 1.8s linear infinite;
 }
 .character-toss .character-arm-right {
   animation: throw-arm 3.6s var(--ease-out) infinite;
@@ -1612,13 +1714,14 @@ html[data-input="keyboard"]
   transform: rotate(-35deg);
 }
 .character-garland .character-arm-right {
-  animation: garland-arm 14s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+  transform: rotate(-50deg);
+  animation: garland-arm 4s linear calc(6s + var(--garland-delay, 0s)) backwards;
 }
 .character-drum .character-arm-left {
-  animation: drum-arm 0.9s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+  animation: drum-arm 0.9s linear infinite;
 }
 .character-drum .character-arm-right {
-  animation: drum-arm 0.9s cubic-bezier(0.77, 0, 0.175, 1) -0.45s infinite;
+  animation: drum-arm 0.9s linear -0.45s infinite;
 }
 .character-ride {
   animation: rider 1s cubic-bezier(0.77, 0, 0.175, 1) infinite;
@@ -1631,28 +1734,97 @@ html[data-input="keyboard"]
 @keyframes character-breathe {
   0%,
   100% {
-    transform: translateY(0) rotate(-0.7deg);
+    transform: translate(0, 0) rotate(-0.35deg);
+  }
+  45% {
+    transform: translate(0.4px, -1.4px) rotate(0.3deg);
+  }
+  70% {
+    transform: translate(0.2px, -0.9px) rotate(0.1deg);
+  }
+}
+@keyframes character-glance {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  18% {
+    transform: rotate(-2.4deg);
+  }
+  34% {
+    transform: rotate(-2deg);
+  }
+  58% {
+    transform: rotate(1.8deg);
+  }
+  80% {
+    transform: rotate(0.6deg);
+  }
+}
+@keyframes character-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.12);
+  }
+}
+@keyframes idle-arm-left {
+  0%,
+  100% {
+    transform: rotate(0deg);
   }
   50% {
-    transform: translateY(-2px) rotate(0.7deg);
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes idle-arm-right {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-2deg);
   }
 }
 @keyframes dance-left {
   0%,
   100% {
-    transform: rotate(105deg);
+    transform: rotate(108deg);
+    animation-timing-function: var(--ease-expo-out);
+  }
+  22% {
+    transform: rotate(158deg);
+    animation-timing-function: var(--ease-sine);
   }
   50% {
-    transform: rotate(155deg);
+    transform: rotate(122deg);
+    animation-timing-function: var(--ease-expo-out);
+  }
+  72% {
+    transform: rotate(164deg);
+    animation-timing-function: var(--ease-sine);
   }
 }
 @keyframes dance-right {
   0%,
   100% {
-    transform: rotate(-150deg);
+    transform: rotate(-148deg);
+    animation-timing-function: var(--ease-expo-out);
+  }
+  22% {
+    transform: rotate(-100deg);
+    animation-timing-function: var(--ease-sine);
   }
   50% {
-    transform: rotate(-95deg);
+    transform: rotate(-140deg);
+    animation-timing-function: var(--ease-expo-out);
+  }
+  72% {
+    transform: rotate(-94deg);
+    animation-timing-function: var(--ease-sine);
   }
 }
 @keyframes throw-arm {
@@ -1678,23 +1850,36 @@ html[data-input="keyboard"]
 }
 @keyframes garland-arm {
   0%,
-  48%,
-  85%,
+  8% {
+    transform: rotate(-50deg);
+    animation-timing-function: var(--ease-sine);
+  }
+  15% {
+    transform: rotate(-38deg);
+    animation-timing-function: var(--ease-lift);
+  }
+  33% {
+    transform: rotate(-132deg);
+    animation-timing-function: var(--ease-sine);
+  }
+  47% {
+    transform: rotate(-72deg);
+    animation-timing-function: var(--ease-expo-out);
+  }
+  60%,
   100% {
     transform: rotate(-50deg);
-  }
-  62%,
-  73% {
-    transform: rotate(-125deg);
   }
 }
 @keyframes drum-arm {
   0%,
   100% {
-    transform: rotate(-32deg);
+    transform: rotate(-66deg);
+    animation-timing-function: var(--ease-gravity);
   }
-  50% {
-    transform: rotate(-65deg);
+  45% {
+    transform: rotate(-28deg);
+    animation-timing-function: var(--ease-expo-out);
   }
 }
 @keyframes rider {

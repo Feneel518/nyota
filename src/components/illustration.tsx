@@ -1,6 +1,6 @@
 import type { InvitationContent } from "@/lib/content";
 import { characterOptions, outfitOptions } from "@/lib/appearance";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { architectureNames, ThemeArchitecture } from "./theme-architecture";
 const palettes = {
   royal: {
@@ -130,6 +130,12 @@ export function Character({
   return (
     <g
       transform={`translate(${x} ${y}) scale(${scale})`}
+      // Each figure keeps its own rhythm, so a crowd never breathes or blinks in unison.
+      style={
+        {
+          "--phase": `${-(((Math.round(x) * 7 + appearance * 13) % 47) / 10)}s`,
+        } as CSSProperties
+      }
       data-attire={occasion}
       data-outfit={outfit}
       data-appearance={appearance}
@@ -177,78 +183,85 @@ export function Character({
           <circle cx="23" cy="57" r="4" fill={skin} />
         </g>
         <path d="M-4 5V16Q0 20 5 15V5" fill={skin} />
-        {style === "waves" && (
-          <path d="M-12-14Q-22 5-14 34L-5 31L10 4Z" fill={hair} />
-        )}
-        {style === "bun" && <circle cx="10" cy="-22" r="9" fill={hair} />}
-        {style === "braid" && (
-          <g fill={hair}>
-            <path d="M-12-14Q-21 1-14 20L-7 18L9-7Z" />
-            {[14, 21, 28, 35].map((y) => (
-              <ellipse key={y} cx="-13" cy={y} rx="5" ry="6" />
-            ))}
-            <path d="M-16 40L-13 48L-10 40Z" />
-          </g>
-        )}
-        {style === "bob" && (
-          <path d="M-16 12L-17-10Q-17-27 0-26Q18-26 17-9L16 12Z" fill={hair} />
-        )}
-        <ellipse cx="0" cy="-5" rx="12" ry="17" fill={skin} />
-        <path
-          d={
-            style === "waves" || style === "braid" || style === "bob"
-              ? "M-12-4Q-14-26 1-23Q17-23 13-2L7-15Q-1-8-12-4"
-              : style === "quiff"
-                ? "M-12-5L-14-18Q-20-32-6-27Q10-35 15-20L12-4L6-16L-7-12Z"
-                : style === "bun"
-                  ? "M-12-5Q-18-27 0-24Q18-25 13-4L8-15Q-1-12-12-5Z"
-                  : "M-12-7L-13-19Q0-29 12-18L13-5L6-14L-7-12Z"
-          }
-          fill={hair}
-        />
-        {style === "curls" && (
-          <g fill={hair}>
-            {[
-              [-12, -15],
-              [-9, -22],
-              [-2, -25],
-              [6, -24],
-              [12, -18],
-            ].map(([cx, cy]) => (
-              <circle key={cx} cx={cx} cy={cy} r="6" />
-            ))}
-          </g>
-        )}
-        {beard && (
-          <g className="character-beard" data-beard={beard} fill={hair}>
+        <g className="character-head">
+          {style === "waves" && (
+            <path d="M-12-14Q-22 5-14 34L-5 31L10 4Z" fill={hair} />
+          )}
+          {style === "bun" && <circle cx="10" cy="-22" r="9" fill={hair} />}
+          {style === "braid" && (
+            <g fill={hair}>
+              <path d="M-12-14Q-21 1-14 20L-7 18L9-7Z" />
+              {[14, 21, 28, 35].map((y) => (
+                <ellipse key={y} cx="-13" cy={y} rx="5" ry="6" />
+              ))}
+              <path d="M-16 40L-13 48L-10 40Z" />
+            </g>
+          )}
+          {style === "bob" && (
             <path
-              d={
-                beard === "short"
-                  ? "M-11-2L-8 7Q0 14 8 7L11-2L10 8Q0 20-10 8Z"
-                  : beard === "full"
-                    ? "M-11-2L-8 5Q0 2 8 5L11-2L11 10Q8 20 0 22Q-8 20-11 10Z"
-                    : beard === "rounded"
-                      ? "M-11-2L-7 5Q0 2 7 5L11-2L11 9Q10 20 0 20Q-10 20-11 9Z"
-                      : beard === "tapered"
-                        ? "M-11-2L-7 5Q0 2 7 5L11-2L9 10L0 20L-9 10Z"
-                        : "M-11-1L-8 11Q0 20 9 10L12-1L6 5Q0 2-6 5Z"
-              }
+              d="M-16 12L-17-10Q-17-27 0-26Q18-26 17-9L16 12Z"
+              fill={hair}
             />
-            <path d="M0 2Q-4 0-8 5Q-4 7 0 4Q4 7 8 5Q4 0 0 2Z" />
+          )}
+          <ellipse cx="0" cy="-5" rx="12" ry="17" fill={skin} />
+          <path
+            d={
+              style === "waves" || style === "braid" || style === "bob"
+                ? "M-12-4Q-14-26 1-23Q17-23 13-2L7-15Q-1-8-12-4"
+                : style === "quiff"
+                  ? "M-12-5L-14-18Q-20-32-6-27Q10-35 15-20L12-4L6-16L-7-12Z"
+                  : style === "bun"
+                    ? "M-12-5Q-18-27 0-24Q18-25 13-4L8-15Q-1-12-12-5Z"
+                    : "M-12-7L-13-19Q0-29 12-18L13-5L6-14L-7-12Z"
+            }
+            fill={hair}
+          />
+          {style === "curls" && (
+            <g fill={hair}>
+              {[
+                [-12, -15],
+                [-9, -22],
+                [-2, -25],
+                [6, -24],
+                [12, -18],
+              ].map(([cx, cy]) => (
+                <circle key={cx} cx={cx} cy={cy} r="6" />
+              ))}
+            </g>
+          )}
+          {beard && (
+            <g className="character-beard" data-beard={beard} fill={hair}>
+              <path
+                d={
+                  beard === "short"
+                    ? "M-11-2L-8 7Q0 14 8 7L11-2L10 8Q0 20-10 8Z"
+                    : beard === "full"
+                      ? "M-11-2L-8 5Q0 2 8 5L11-2L11 10Q8 20 0 22Q-8 20-11 10Z"
+                      : beard === "rounded"
+                        ? "M-11-2L-7 5Q0 2 7 5L11-2L11 9Q10 20 0 20Q-10 20-11 9Z"
+                        : beard === "tapered"
+                          ? "M-11-2L-7 5Q0 2 7 5L11-2L9 10L0 20L-9 10Z"
+                          : "M-11-1L-8 11Q0 20 9 10L12-1L6 5Q0 2-6 5Z"
+                }
+              />
+              <path d="M0 2Q-4 0-8 5Q-4 7 0 4Q4 7 8 5Q4 0 0 2Z" />
+            </g>
+          )}
+          <g className="character-eyes">
+            <path
+              d="M-6-3H-4M5-3H7"
+              stroke="#33272b"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
           </g>
-        )}
-        <path
-          d="M-6-3H-4M5-3H7"
-          stroke="#33272b"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-        <path
-          d="M-2 6Q1 8 4 5"
-          fill="none"
-          stroke={beard ? skin : "#874e43"}
-          strokeWidth="1"
-        />
+          <path
+            d="M-2 6Q1 8 4 5"
+            fill="none"
+            stroke={beard ? skin : "#874e43"}
+            strokeWidth="1"
+          />
+        </g>
         <path
           d={flared ? "M-9 14Q0 31 10 14M0 25V66" : "M0 18V64"}
           fill="none"
