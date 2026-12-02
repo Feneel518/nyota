@@ -83,7 +83,7 @@ export function Courtyard({
   theme = "royal",
   scene = 0,
   characters = [0, 1],
-  outfits = [0, 1],
+  outfits = [20, 22],
   className = "",
   children,
   label,

@@ -47,8 +47,8 @@ test("Sangeet performers stay visible and the bride waits through the horse arri
     const arriving = art.locator('[data-wedding-role="arriving"]');
     await expect(waiting).toBeInViewport();
     await expect(arriving).toBeInViewport();
-    await expect(waiting.locator('[data-outfit="0"]')).toHaveCount(1);
-    await expect(arriving.locator('[data-outfit="1"]')).toHaveCount(1);
+    await expect(waiting.locator('[data-outfit="20"]')).toHaveCount(1);
+    await expect(arriving.locator('[data-outfit="22"]')).toHaveCount(1);
     expect(
       await waiting.evaluate((e) => getComputedStyle(e.parentElement!).opacity),
     ).toBe("1");

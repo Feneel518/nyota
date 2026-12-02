@@ -12,7 +12,7 @@ import {
   QrCode,
   MapPin,
 } from "lucide-react";
-import { Courtyard, Ornament } from "@/components/illustration";
+import { Character, Courtyard, Ornament } from "@/components/illustration";
 import { SiteFooter, SiteHeader } from "@/components/site";
 import { Button } from "@/components/ui/button";
 import {
@@ -170,6 +170,24 @@ export default function Home() {
             </p>
           </div>
           <ThemeGallery items={themes} />
+        </section>
+        <section className="container-wide section-pad" id="characters">
+          <div className="section-heading">
+            <div>
+              <span className={styles.sectionLabel}>The wardrobe</span>
+              <h2>
+                Dressed for
+                <br />
+                the big day.
+              </h2>
+            </div>
+            <p>
+              Sixteen looks and twelve outfits for each of you: bridal lehengas
+              with a veil, Banarasi sarees, sherwanis with a safa and stole, and
+              everything in between.
+            </p>
+          </div>
+          <CharacterParade />
         </section>
         <section
           id="features"
@@ -459,6 +477,39 @@ export default function Home() {
   );
 }
 
+/* A sample of the wardrobe: the bridal couple at the centre, guests either side. */
+const parade: [number, number][] = [
+  [20, 13],
+  [29, 15],
+  [4, 5],
+  [0, 20],
+  [1, 22],
+  [30, 19],
+  [21, 10],
+  [26, 23],
+];
+function CharacterParade() {
+  return (
+    <div className={styles.parade}>
+      <svg
+        viewBox="-38 -46 440 160"
+        role="img"
+        aria-label="Illustrated wedding guests in lehengas, sarees and sherwanis, with a bride and groom at the centre"
+        className="animated-courtyard"
+      >
+        {parade.map(([look, outfit], i) => (
+          <Character
+            key={look}
+            x={i * 52}
+            y={0}
+            appearance={look}
+            outfit={outfit}
+          />
+        ))}
+      </svg>
+    </div>
+  );
+}
 function ThemeGallery({
   items,
 }: {

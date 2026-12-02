@@ -1107,7 +1107,7 @@ export function Editor({
                         value={String(n)}
                         aria-label={t(characterOptions[n].name)}
                       >
-                        <svg viewBox="-35 -30 70 140" aria-hidden="true">
+                        <svg viewBox="-35 -44 70 154" aria-hidden="true">
                           <Character appearance={n} outfit={c.outfits[i]} />
                         </svg>
                         <span>{t(characterOptions[n].name)}</span>
@@ -1139,7 +1139,7 @@ export function Editor({
                         value={String(n)}
                         aria-label={t(outfitOptions[n].name)}
                       >
-                        <svg viewBox="-35 -30 70 140" aria-hidden="true">
+                        <svg viewBox="-35 -44 70 154" aria-hidden="true">
                           <Character appearance={c.characters[i]} outfit={n} />
                         </svg>
                         <span>{t(outfitOptions[n].name)}</span>
