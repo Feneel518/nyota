@@ -192,6 +192,8 @@ export function Character({
   const { skin, hair, style } = look;
   const beard = "beard" in look ? look.beard : undefined;
   const feminine = look.gender === "female";
+  const glasses = "glasses" in look && look.glasses;
+  const turban = "turban" in look ? look.turban : undefined;
   const saree = attire.shape === "saree";
   // Sarees share the lehenga's blouse, short sleeves and jewellery.
   const flared = attire.shape !== "straight";
@@ -275,6 +277,22 @@ export function Character({
               />
             )}
           </g>
+        )}
+        {(style === "longstraight" ||
+          style === "fringe" ||
+          style === "longwavy" ||
+          style === "lob" ||
+          style === "sideswept") && (
+          <path
+            d={
+              style === "lob" || style === "longwavy"
+                ? "M-10.8-10Q-14.8 4-13.4 14Q-11.6 18.4-8.4 15.6Q-6.6 18-5.4 13L-3 4ZM10.8-10Q14.8 4 13.4 14Q11.6 18.4 8.4 15.6Q6.6 18 5.4 13L3 4Z"
+                : style === "sideswept"
+                  ? "M-10.6-12Q-18 4-16 26Q-14 33-8.6 30Q-6 33-3.6 27L-3 4ZM10.4-10Q13.6 6 11.6 18L5 15L4 6Z"
+                  : "M-10.4-10Q-13.4 10-12.8 36L-5.4 35Q-5.6 14-3 6ZM10.4-10Q13.4 10 12.8 36L5.4 35Q5.6 14 3 6Z"
+            }
+            fill={hair}
+          />
         )}
         {style === "curly" && (
           <g fill={hair}>
@@ -1090,7 +1108,13 @@ export function Character({
                     ? "M-11.4-5Q-12.8-20.4 0-20.8Q12.8-20.4 11.4-5Q9.2-13.6 1-15.6Q-1.6-10.6-11.4-5Z"
                     : style === "pixie"
                       ? "M-10.8-5.6Q-12.6-20.4 0-21Q12.2-20.4 11-8Q7-15.6-3-14Q-8-12.4-10.8-5.6Z"
-                      : "M-10.6-6.4Q-11.8-20.2 0-20.6Q11.8-20.2 11-6.4Q9.4-14.2 1.2-15.8Q-1.6-11.2-10.6-6.4Z"
+                      : style === "fringe"
+                        ? "M-10.8-5.4Q-12.2-20.4 0-20.8Q12.2-20.4 10.8-5.4L9.8-10.2Q5.4-12.2 1.6-11.2Q-1.4-12.6-4.6-11.4Q-8-11.6-9.8-10.2Z"
+                        : style === "sideswept"
+                          ? "M-11.2-4Q-13.4-20.6 1-21Q12.4-20.4 11.2-8Q9-15.4 4-16.2Q-3-15-6.6-9.4Q-8.6-6-11.2-4Z"
+                          : style === "updo"
+                            ? "M-10.4-7.4Q-11.4-20.6 0-20.8Q11.4-20.6 10.4-7.4Q8.6-15.4 0-16.4Q-8.6-15.4-10.4-7.4Z"
+                            : "M-10.6-6.4Q-11.8-20.2 0-20.6Q11.8-20.2 11-6.4Q9.4-14.2 1.2-15.8Q-1.6-11.2-10.6-6.4Z"
                 }
                 fill={hair}
               />
@@ -1109,7 +1133,7 @@ export function Character({
                 strokeLinecap="round"
                 fill="none"
               />
-              {style !== "pixie" && (
+              {!["pixie", "fringe", "sideswept", "updo"].includes(style) && (
                 <path
                   d="M1.2-15.8Q1.6-18.6 1-20.4"
                   stroke={INK}
@@ -1129,6 +1153,34 @@ export function Character({
                   <circle cx=".4" cy="-14.4" r=".6" fill="#b53b54" />
                 </g>
               )}
+              {style === "updo" && (
+                <g>
+                  {/* Top knot with loose tendrils at the temples */}
+                  <circle cx="0" cy="-22.6" r="5.6" fill={hair} />
+                  <path
+                    d="M-3.6-24.4Q0-27.4 3.8-24.2"
+                    stroke="url(#nyota-sheen)"
+                    strokeWidth="1.6"
+                    fill="none"
+                  />
+                  <path
+                    d="M-10.2-8Q-12.4-2-10.4 3M10.2-8Q12.4-2 10.4 3"
+                    stroke={hair}
+                    strokeWidth=".9"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                </g>
+              )}
+              {style === "sideswept" && (
+                <path
+                  d="M4-16Q-2-15-6.4-9.6M6-17.4Q0-17.6-5-13"
+                  stroke="#fff"
+                  strokeOpacity=".14"
+                  strokeWidth=".7"
+                  fill="none"
+                />
+              )}
               {style === "halfup" && (
                 <g transform="translate(-8.4 -15.2)">
                   {[0, 72, 144, 216, 288].map((a) => (
@@ -1145,20 +1197,55 @@ export function Character({
                 </g>
               )}
             </g>
-          ) : (
+          ) : turban ? null : (
             <g>
               <path
                 d={
-                  style === "quiff"
-                    ? "M-10.8-7.6Q-12.6-20-4-22.4Q-6-26.6 2-26Q11.6-24 11-8Q9.4-14.6 3-15.4Q-4-13.4-10.8-7.6Z"
-                    : style === "part"
-                      ? "M-10.8-7.6Q-12.4-20-3-21Q10.6-21.6 11-8Q9.6-15.4-1-15.6Q-6-13.6-10.8-7.6Z"
-                      : style === "wavy"
-                        ? "M-11-7Q-13.4-21-2-22.6Q4-25 9-21Q13-17 11-8Q8-16 2-16.4Q-6-14.4-11-7Z"
-                        : "M-10.8-7.6Q-12.2-20.4-1.4-20.8Q10.4-21.4 11-8Q9.2-14.4 3-15Q-4.4-13.2-10.8-7.6Z"
+                  style === "slick"
+                    ? "M-10.8-8Q-11.8-21 0-21.6Q11.8-21 10.8-8Q10-15 5-16.8Q0-17.6-5-16.8Q-10-15-10.8-8Z"
+                    : style === "buzz"
+                      ? "M-10.6-8.4Q-11-19.6 0-20Q11-19.6 10.6-8.4Q8.4-14.4 0-15Q-8.4-14.4-10.6-8.4Z"
+                      : style === "longwavy"
+                        ? "M-10.8-6Q-12.6-21 0-21.4Q12.6-21 10.8-6Q9.6-14.6 1-16.2Q-1.6-11.4-10.8-6Z"
+                        : style === "fade"
+                          ? "M-9.8-11Q-10.6-22-1-23.6Q10.6-23 9.8-11Q8-16.6 1-17.2Q-6-16.6-9.8-11Z"
+                          : style === "quiff"
+                            ? "M-10.8-7.6Q-12.6-20-4-22.4Q-6-26.6 2-26Q11.6-24 11-8Q9.4-14.6 3-15.4Q-4-13.4-10.8-7.6Z"
+                            : style === "part"
+                              ? "M-10.8-7.6Q-12.4-20-3-21Q10.6-21.6 11-8Q9.6-15.4-1-15.6Q-6-13.6-10.8-7.6Z"
+                              : style === "wavy"
+                                ? "M-11-7Q-13.4-21-2-22.6Q4-25 9-21Q13-17 11-8Q8-16 2-16.4Q-6-14.4-11-7Z"
+                                : "M-10.8-7.6Q-12.2-20.4-1.4-20.8Q10.4-21.4 11-8Q9.2-14.4 3-15Q-4.4-13.2-10.8-7.6Z"
                 }
                 fill={hair}
+                opacity={style === "buzz" ? 0.85 : 1}
               />
+              {style === "slick" && (
+                <path
+                  d="M-7-16Q-2-19.4 4-18.6M-8.6-12.6Q-3-17 6-16.4M2-20Q7-19 9.4-13"
+                  stroke="#fff"
+                  strokeOpacity=".16"
+                  strokeWidth=".6"
+                  fill="none"
+                />
+              )}
+              {style === "fade" && (
+                <g>
+                  {/* Faded sides */}
+                  <path
+                    d="M-10.6-12Q-11-8-10.4-4.6L-9.4-5Q-9.6-8.6-9.4-11.4ZM10.6-12Q11-8 10.4-4.6L9.4-5Q9.6-8.6 9.4-11.4Z"
+                    fill={hair}
+                    opacity=".45"
+                  />
+                  <path
+                    d="M-6-20Q-4-22.4-1-20.6M1-21.6Q4-23 6.4-20M-8-17Q-6-19-3.4-17.8"
+                    stroke="#fff"
+                    strokeOpacity=".18"
+                    strokeWidth=".6"
+                    fill="none"
+                  />
+                </g>
+              )}
               {/* Sideburns */}
               <path
                 d="M-10.6-8.4L-10.2-3.6L-9.2-3.8L-9.4-9ZM10.6-8.4L10.2-3.6L9.2-3.8L9.4-9Z"
@@ -1208,6 +1295,38 @@ export function Character({
             </g>
           )}
 
+          {turban && (
+            <g>
+              {/* Dastar: a peaked turban wrapped in layered folds */}
+              <path
+                d="M-11.8-6.4Q-13.6-21-3-25.8Q1-27.4 5-25.6Q13.6-21 11.8-6.4Q6-11.6 0-11.4Q-6-11.6-11.8-6.4Z"
+                fill={turban}
+                {...outline}
+              />
+              <path
+                d="M-11.8-6.4Q-13.6-21-3-25.8Q1-27.4 5-25.6Q13.6-21 11.8-6.4Q6-11.6 0-11.4Q-6-11.6-11.8-6.4Z"
+                fill="url(#nyota-form)"
+              />
+              <path
+                d="M-11-9.4Q-2-17 10-20.6M-11.6-13.6Q-4-21 7.4-24.2M-10.6-8Q0-13.8 11.2-9M0-11.4Q-1.4-19 1.6-26.6"
+                stroke="#fff"
+                strokeOpacity=".2"
+                strokeWidth=".8"
+                fill="none"
+              />
+            </g>
+          )}
+          {glasses && (
+            <g stroke="#3b2a2a" strokeWidth=".65" fill="#fff" fillOpacity=".12">
+              {/* Thin rounded frames */}
+              <rect x="-7.1" y="-6.4" width="6" height="4.6" rx="1.8" />
+              <rect x="1.1" y="-6.4" width="6" height="4.6" rx="1.8" />
+              <path
+                d="M-1.1-4.8Q0-5.6 1.1-4.8M-7.1-5L-9.6-5.6M7.1-5L9.6-5.6"
+                fill="none"
+              />
+            </g>
+          )}
           {bridal && (
             <g>
               {/* Veil over the head, framing the face, with a zari edge */}
@@ -1253,7 +1372,7 @@ export function Character({
               />
             </g>
           )}
-          {groom && occasion !== "baraat" && (
+          {groom && occasion !== "baraat" && !turban && (
             <g>
               {/* Safa with a jewelled brooch */}
               <path
@@ -1285,7 +1404,9 @@ export function Character({
           )}
           {beard && (
             <g className="character-beard" data-beard={beard} fill={hair}>
-              {beard === "moustache" ? (
+              {beard === "goatee" ? (
+                <path d="M-2.8 4.6Q0 5.4 2.8 4.6L2.4 9.4Q0 11.2-2.4 9.4Z" />
+              ) : beard === "moustache" ? (
                 <path d="M-5.6 2.6Q-2.6.4 0 1.8Q2.6.4 5.6 2.6Q6.8 3.2 7.2 1.6Q6.6 5 3.2 3.8Q1.4 3.2 0 3.3Q-1.4 3.2-3.2 3.8Q-6.6 5-7.2 1.6Q-6.8 3.2-5.6 2.6Z" />
               ) : (
                 <path
@@ -1307,7 +1428,7 @@ export function Character({
             </g>
           )}
 
-          {occasion === "baraat" && (
+          {occasion === "baraat" && !turban && (
             <g>
               {/* Safa with a jewelled kalgi and plume */}
               <path
@@ -1342,6 +1463,49 @@ export function Character({
           )}
         </g>
 
+        {style === "longstraight" && (
+          <g>
+            {/* Two sleek locks fall forward over the shoulders */}
+            <path
+              d="M-10.4-6Q-13 12-11.4 34L-7.6 33Q-9 12-7.4-4Z"
+              fill={hair}
+            />
+            <path d="M10.4-6Q13 12 11.4 34L7.6 33Q9 12 7.4-4Z" fill={hair} />
+            <path
+              d="M-10.8 4Q-11.4 18-10 30M10.8 4Q11.4 18 10 30"
+              stroke="#fff"
+              strokeOpacity=".14"
+              strokeWidth=".7"
+              fill="none"
+            />
+          </g>
+        )}
+        {style === "sidebraid" && (
+          <g>
+            {/* A loose braid over the right shoulder, threaded with jasmine */}
+            <path d="M8-12Q12-2 9.6 6L6 4Z" fill={hair} />
+            {[6, 12, 18, 24, 30, 36].map((by, i) => (
+              <ellipse
+                key={by}
+                cx={10.6 + (i % 2 ? -0.8 : 0.4) + i * 0.3}
+                cy={by}
+                rx="3.4"
+                ry="3.9"
+                fill={hair}
+              />
+            ))}
+            {[9, 21, 33].map((by) => (
+              <circle
+                key={by}
+                cx={12.6 + by * 0.03}
+                cy={by}
+                r="1.2"
+                fill="#fffaf0"
+              />
+            ))}
+            <path d="M12.8 40.4l1.4 4.4-1.4 2.4-1.4-2.4Z" fill={GOLD} />
+          </g>
+        )}
         {style === "braid" && (
           <g fill={hair}>
             {[8, 14, 20, 26, 32, 38].map((by, i) => (
