@@ -27,7 +27,12 @@ import {
   type WeddingEvent,
 } from "@/lib/content";
 import { api, errorMessage } from "@/lib/api";
-import { characterOptions, outfitOptions } from "@/lib/appearance";
+import {
+  characterOptions,
+  fitOption,
+  optionsFor,
+  outfitOptions,
+} from "@/lib/appearance";
 import { useAutosave } from "./use-autosave";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1056,7 +1061,16 @@ export function Editor({
                         ...(c.genders ?? ["female", "male"]),
                       ];
                       genders[i] = value;
-                      update("genders", genders);
+                      // Switching gender also swaps in a matching look and outfit.
+                      const characters = [...c.characters] as [number, number];
+                      const outfits = [...c.outfits] as [number, number];
+                      characters[i] = fitOption(
+                        characterOptions,
+                        characters[i],
+                        value,
+                      );
+                      outfits[i] = fitOption(outfitOptions, outfits[i], value);
+                      state.update({ ...c, genders, characters, outfits });
                     }}
                   >
                     <ToggleGroupItem value="male">{t("Male")}</ToggleGroupItem>
@@ -1083,17 +1097,20 @@ export function Editor({
                       }
                     }}
                   >
-                    {characterOptions.map((look, n) => (
+                    {optionsFor(
+                      characterOptions,
+                      (c.genders ?? ["female", "male"])[i],
+                    ).map((n) => (
                       <ToggleGroupItem
                         className="character-choice"
                         key={n}
                         value={String(n)}
-                        aria-label={t(look.name)}
+                        aria-label={t(characterOptions[n].name)}
                       >
                         <svg viewBox="-35 -30 70 140" aria-hidden="true">
                           <Character appearance={n} outfit={c.outfits[i]} />
                         </svg>
-                        <span>{t(look.name)}</span>
+                        <span>{t(characterOptions[n].name)}</span>
                       </ToggleGroupItem>
                     ))}
                   </ToggleGroup>
@@ -1112,17 +1129,20 @@ export function Editor({
                       }
                     }}
                   >
-                    {outfitOptions.map((outfit, n) => (
+                    {optionsFor(
+                      outfitOptions,
+                      (c.genders ?? ["female", "male"])[i],
+                    ).map((n) => (
                       <ToggleGroupItem
                         className="character-choice"
                         key={n}
                         value={String(n)}
-                        aria-label={t(outfit.name)}
+                        aria-label={t(outfitOptions[n].name)}
                       >
                         <svg viewBox="-35 -30 70 140" aria-hidden="true">
                           <Character appearance={c.characters[i]} outfit={n} />
                         </svg>
-                        <span>{t(outfit.name)}</span>
+                        <span>{t(outfitOptions[n].name)}</span>
                       </ToggleGroupItem>
                     ))}
                   </ToggleGroup>

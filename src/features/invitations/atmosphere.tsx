@@ -26,61 +26,14 @@ export function Atmosphere() {
   }, []);
   return (
     <div ref={root} className="invitation-atmosphere" aria-hidden="true">
+      {/* Painted bougainvillea hangs into both upper corners; the right one is mirrored. */}
       <div className="canopy canopy-left">
-        <svg viewBox="0 0 300 600" fill="none">
-          <path
-            d="M-30-20Q270 110 44 550M0 50Q160 100 217 254"
-            stroke="#56694d"
-            strokeWidth="5"
-          />
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <g
-              key={i}
-              transform={`translate(${position(58 + Math.sin(i * 0.8) * 61)} ${50 + i * 77}) rotate(${i * 25 - 30})`}
-            >
-              <path
-                d="M0 0Q-60-62-83-28Q-51 14 0 0M0 0Q43-72 73-48Q65-3 0 0"
-                fill={i % 2 ? "#607751" : "#405b45"}
-              />
-              <path d="M-65-24L0 0L59-43" stroke="#b9b784" />
-              <g className="canopy-blossom">
-                <path
-                  d="M0-15C20-38 39-15 19 0C40 22 14 38 0 18C-20 38-39 14-19 0C-38-20-12-37 0-15Z"
-                  fill={i % 2 ? "#d99198" : "#e9bb91"}
-                />
-                <circle r="7" fill="#f9e3ad" />
-              </g>
-            </g>
-          ))}
-        </svg>
+        {/* eslint-disable-next-line @next/next/no-img-element -- decorative, pre-compressed art */}
+        <img src="/art/bougainvillea-branch.webp" alt="" draggable={false} />
       </div>
       <div className="canopy canopy-right">
-        <svg viewBox="0 0 300 600" fill="none">
-          <path
-            d="M-30-20Q270 110 44 550M0 50Q160 100 217 254"
-            stroke="#56694d"
-            strokeWidth="5"
-          />
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <g
-              key={i}
-              transform={`translate(${position(58 + Math.sin(i * 0.8) * 61)} ${50 + i * 77}) rotate(${i * 25 - 30})`}
-            >
-              <path
-                d="M0 0Q-60-62-83-28Q-51 14 0 0M0 0Q43-72 73-48Q65-3 0 0"
-                fill={i % 2 ? "#607751" : "#405b45"}
-              />
-              <path d="M-65-24L0 0L59-43" stroke="#b9b784" />
-              <g className="canopy-blossom">
-                <path
-                  d="M0-15C20-38 39-15 19 0C40 22 14 38 0 18C-20 38-39 14-19 0C-38-20-12-37 0-15Z"
-                  fill={i % 2 ? "#d99198" : "#e9bb91"}
-                />
-                <circle r="7" fill="#f9e3ad" />
-              </g>
-            </g>
-          ))}
-        </svg>
+        {/* eslint-disable-next-line @next/next/no-img-element -- decorative, pre-compressed art */}
+        <img src="/art/bougainvillea-branch.webp" alt="" draggable={false} />
       </div>
       {Array.from({ length: 18 }, (_, i) => (
         <span

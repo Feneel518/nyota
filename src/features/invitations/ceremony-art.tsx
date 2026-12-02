@@ -3,6 +3,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { Character, Courtyard } from "@/components/illustration";
 import { ceremonyPartners } from "@/lib/appearance";
+import { flowerFor, Painted } from "@/components/painted";
 import {
   type CeremonyKind,
   type InvitationContent,
@@ -56,43 +57,142 @@ function Flower({
   color?: string;
   size?: number;
 }) {
+  const sprite = flowerFor(color);
   return (
-    <g transform={`translate(${x} ${y}) scale(${size})`}>
-      <path
-        d="M0-8C8-15 14-5 8 0C15 8 5 14 0 8C-8 15-14 5-8 0C-15-8-5-14 0-8"
-        fill={color}
-      />
-      <circle r="3" fill="#fff0bf" />
-    </g>
+    <Painted
+      sprite={sprite}
+      x={x}
+      y={y}
+      size={(sprite === "jasmine" ? 22 : 19) * size}
+      // Each bloom sits at its own angle, as threaded flowers do.
+      rotate={sprite === "jasmine" ? 0 : Math.round((x * 37 + y * 13) % 360)}
+    />
   );
 }
 
 function Stage({ kind }: { kind: CeremonyKind }) {
   const green = kind === "mehendi";
-  const color = kind === "haldi" ? "#e8a326" : green ? "#74875b" : "#aa5261";
+  const silk = kind === "haldi" ? "#e39a22" : green ? "#6f8657" : "#a3394f";
+  const silkDeep = kind === "haldi" ? "#b8701a" : green ? "#4f6640" : "#6e1f35";
+  const id = `stage-${kind}`;
   return (
     <g>
-      <path d="M170 380H530L550 414H150Z" fill={color} />
-      <path d="M158 403H542M167 392H533" stroke="#edcf9b" strokeWidth="3" />
+      <defs>
+        <linearGradient id={`${id}-brass`} x1="0" x2="1">
+          <stop offset="0" stopColor="#8a6430" />
+          <stop offset=".35" stopColor="#f3d896" />
+          <stop offset=".6" stopColor="#c99a4a" />
+          <stop offset="1" stopColor="#6e4c22" />
+        </linearGradient>
+        <linearGradient id={`${id}-silk`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={silk} />
+          <stop offset="1" stopColor={silkDeep} />
+        </linearGradient>
+        <linearGradient id={`${id}-sheer`} x1="0" x2="1">
+          <stop offset="0" stopColor={silk} stopOpacity=".95" />
+          <stop offset=".5" stopColor={silk} stopOpacity=".55" />
+          <stop offset="1" stopColor={silkDeep} stopOpacity=".9" />
+        </linearGradient>
+        <linearGradient id={`${id}-marble`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fbf3e8" />
+          <stop offset="1" stopColor="#e2cdb5" />
+        </linearGradient>
+        <radialGradient id={`${id}-glow`} cy=".7">
+          <stop offset="0" stopColor="#ffe2a6" stopOpacity=".55" />
+          <stop offset="1" stopColor="#ffe2a6" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {/* Warm light pooling under the canopy */}
+      <ellipse cx="350" cy="330" rx="190" ry="120" fill={`url(#${id}-glow)`} />
+      {/* Marble dais: two steps with brass edging */}
+      <path d="M172 378H528L552 414H148Z" fill={`url(#${id}-marble)`} />
+      <path d="M148 414H552V422H148Z" fill="#cdb393" />
       <path
-        d="M193 374V185M507 374V185M181 185H519"
-        stroke="#bc9660"
-        strokeWidth="9"
+        d="M172 378H528M160 396H540M148 414H552"
+        stroke="#c99a4a"
+        strokeWidth="1.6"
+      />
+      <g fill={silk} opacity=".85">
+        {Array.from({ length: 13 }, (_, i) => (
+          <path key={i} d={`M${178 + i * 27} 401l4-4 4 4-4 4Z`} />
+        ))}
+      </g>
+      {/* Brass pillars with banded capitals */}
+      {[193, 507].map((x) => (
+        <g key={x}>
+          <rect
+            x={x - 5.5}
+            y="186"
+            width="11"
+            height="192"
+            fill={`url(#${id}-brass)`}
+          />
+          {[200, 250, 300, 350].map((by) => (
+            <rect
+              key={by}
+              x={x - 7.5}
+              y={by}
+              width="15"
+              height="4"
+              rx="2"
+              fill={`url(#${id}-brass)`}
+            />
+          ))}
+          <path d={`M${x - 11} 378h22l-3-9h-16Z`} fill={`url(#${id}-brass)`} />
+          <path d={`M${x - 10} 186h20l-4 9h-12Z`} fill={`url(#${id}-brass)`} />
+        </g>
+      ))}
+      {/* Silk canopy: a swagged roof with fold lines and a gold fringe */}
+      <path
+        d="M180 186Q262 118 350 150Q438 118 520 186L506 212Q428 170 350 196Q272 170 194 212Z"
+        fill={`url(#${id}-silk)`}
       />
       <path
-        d="M184 184Q270 124 350 160Q430 124 517 184L504 207Q426 167 350 190Q276 167 196 207Z"
-        fill={color}
+        d="M206 180Q270 140 330 156M370 156Q430 140 494 180M232 192Q290 160 340 172M360 172Q410 160 468 192"
+        stroke="#fff3d6"
+        strokeOpacity=".22"
+        strokeWidth="2"
+        fill="none"
       />
+      <path
+        d="M194 212Q272 170 350 196Q428 170 506 212"
+        stroke="#e6c27a"
+        strokeWidth="3"
+        fill="none"
+      />
+      <path
+        d="M196 215Q272 174 350 200Q428 174 504 215"
+        stroke="#f1d290"
+        strokeWidth="5"
+        strokeDasharray="1 4"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <circle cx="350" cy="146" r="7" fill={`url(#${id}-brass)`} />
+      <path d="M350 139V124" stroke="#c99a4a" strokeWidth="2" />
+      <path d="M346 126l4-8 4 8Z" fill="#e6c27a" />
       <g className={styles.unfurl}>
         <g className={styles.drape}>
-          <path
-            d="M195 195Q230 272 205 368H180Q208 277 184 195Z"
-            fill={color}
-          />
-          <path
-            d="M505 195Q470 272 495 368H520Q492 277 516 195Z"
-            fill={color}
-          />
+          {/* Sheer drapes gathered by brass tie-backs */}
+          {[0, 1].map((side) => (
+            <g
+              key={side}
+              transform={side ? "translate(700 0) scale(-1 1)" : undefined}
+            >
+              <path
+                d="M196 198Q238 250 214 292Q204 330 214 372H178Q190 330 192 292Q196 250 186 198Z"
+                fill={`url(#${id}-sheer)`}
+              />
+              <path
+                d="M192 204Q222 252 204 292M188 214Q206 254 196 292M206 300Q198 336 204 370M196 300Q190 336 190 370"
+                stroke="#fff3d6"
+                strokeOpacity=".28"
+                strokeWidth="1.2"
+                fill="none"
+              />
+              <path d="M187 288h22l-2 8h-18Z" fill={`url(#${id}-brass)`} />
+            </g>
+          ))}
         </g>
       </g>
       {[0, 1, 2].map((strand) => (
@@ -106,19 +206,40 @@ function Stage({ kind }: { kind: CeremonyKind }) {
             style={{ animationDelay: `${strand * -0.7}s` }}
           >
             <path
-              d={`M${196 + strand * 101} 195q50 55 101 0`}
-              stroke="#64764e"
-              strokeWidth="2"
+              d={`M${200 + strand * 100} 206q50 50 100 0`}
+              stroke="#4f6a3e"
+              strokeWidth="1.6"
             />
-            {Array.from({ length: 9 }, (_, i) => (
+            {Array.from({ length: 11 }, (_, i) => (
               <Flower
                 key={i}
-                x={200 + strand * 101 + i * 12}
-                y={199 + Math.sin((i / 8) * Math.PI) * 26}
-                color={green ? "#eedbb3" : "#e8a326"}
-                size={0.65}
+                x={202 + strand * 100 + i * 9.6}
+                y={208 + Math.sin((i / 10) * Math.PI) * 24}
+                color={
+                  green
+                    ? i % 2
+                      ? "#fff0bc"
+                      : "#eedbb3"
+                    : i % 3 === 1
+                      ? "#f2c05a"
+                      : "#e8a326"
+                }
+                size={0.58}
               />
             ))}
+            {/* A rose and a brass bell where each swag dips lowest */}
+            <Flower
+              x={250 + strand * 100}
+              y={236}
+              color="#b2455d"
+              size={0.62}
+            />
+            <path
+              d={`M${250 + strand * 100} 240v8`}
+              stroke="#c99a4a"
+              strokeWidth="1"
+            />
+            <path d={`M${246 + strand * 100} 254q4-9 8 0Z`} fill="#c99a4a" />
           </g>
         </g>
       ))}
@@ -128,14 +249,24 @@ function Stage({ kind }: { kind: CeremonyKind }) {
           className={styles.drop}
           style={{ animationDelay: `${0.15 + i * 0.08}s` }}
         >
-          <path d={`M${x} 190V330`} stroke="#819260" />
-          {Array.from({ length: 8 }, (_, i) => (
+          <path d={`M${x} 196V352`} stroke="#4f6a3e" strokeWidth="1.2" />
+          {Array.from({ length: 13 }, (_, i) => (
             <Flower
               key={i}
               x={x}
-              y={199 + i * 17}
-              color={i % 2 ? "#f2c05a" : "#d98042"}
-              size={0.8}
+              y={202 + i * 11.6}
+              color={
+                green
+                  ? i % 2
+                    ? "#fff0bc"
+                    : "#eedbb3"
+                  : i % 4 === 3
+                    ? "#b2455d"
+                    : i % 2
+                      ? "#f2c05a"
+                      : "#d98042"
+              }
+              size={0.62}
             />
           ))}
         </g>
@@ -212,9 +343,9 @@ function Haldi({ content }: { content: InvitationContent }) {
         outfit={content.outfits[1]}
         scale={0.9}
       />
-      <Character x={228} y={286} appearance={2} outfit={0} motion="toss" />
+      <Character x={228} y={286} appearance={2} outfit={13} motion="toss" />
       <g transform="translate(700 0) scale(-1 1)">
-        <Character x={228} y={286} appearance={3} outfit={2} motion="toss" />
+        <Character x={228} y={286} appearance={12} outfit={5} motion="toss" />
       </g>
       {[0, 1].map((side) => (
         <g
@@ -288,8 +419,8 @@ function Mehendi({ content }: { content: InvitationContent }) {
         x={374}
         y={282}
         scale={0.8}
-        appearance={2}
-        outfit={2}
+        appearance={10}
+        outfit={11}
         motion="henna"
       />
       <path d="M348 315L332 312L330 327Z" fill="#637343" />
@@ -496,7 +627,7 @@ function Sangeet({ content }: { content: InvitationContent }) {
       <Character
         x={212}
         y={298}
-        appearance={2}
+        appearance={15}
         outfit={2}
         scale={0.85}
         motion="dance"
@@ -574,7 +705,7 @@ function Wedding({ content }: { content: InvitationContent }) {
             <Character
               x={208}
               y={283}
-              appearance={2}
+              appearance={18}
               outfit={2}
               motion="dance"
             />
@@ -747,17 +878,16 @@ function Wedding({ content }: { content: InvitationContent }) {
               </g>
             </g>
           ))}
-          <path d="M334 391H368L361 409H341Z" fill="#aa7147" />
           <g className={styles.flame}>
-            <path
-              d="M350 399Q327 385 347 367Q343 383 358 378Q371 393 350 399"
-              fill="#e8a036"
-            />
-            <path
-              d="M350 398Q341 386 352 381Q351 390 357 391Z"
-              fill="#ffe5a0"
-            />
+            <circle cx="350" cy="376" r="16" fill="url(#diya-glow)" />
           </g>
+          <Painted sprite="diya" x={350} y={393} size={34} />
+          <defs>
+            <radialGradient id="diya-glow">
+              <stop offset="0" stopColor="#ffe6a3" stopOpacity=".9" />
+              <stop offset="1" stopColor="#ffd27a" stopOpacity="0" />
+            </radialGradient>
+          </defs>
         </g>
         <PetalShower />
       </g>
@@ -1104,17 +1234,7 @@ export function CeremonyArt({
                     strokeWidth="2"
                   />
                   {[284, 416].map((x) => (
-                    <g key={x}>
-                      <path d={`M${x - 12} 392h24l-5 14h-14Z`} fill="#ad7441" />
-                      <path
-                        d={`M${x} 394q-12-11 0-28q12 17 0 28Z`}
-                        fill="#e8a036"
-                      />
-                      <path
-                        d={`M${x} 390q-5-7 1-13q5 9-1 13Z`}
-                        fill="#ffe5a0"
-                      />
-                    </g>
+                    <Painted key={x} sprite="diya" x={x} y={390} size={36} />
                   ))}
                   <Character
                     x={322}
