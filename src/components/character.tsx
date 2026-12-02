@@ -15,43 +15,59 @@ export type CharacterMotion =
  *
  * Shading comes from a few shared gradients laid over flat fills, so every
  * colour in appearance.ts picks up the same soft, warm light from the left.
+ * A thin warm outline around each main shape gives the hand-inked finish.
  */
 const INK = "#2b1d22";
+const LINE = "#3b1d27";
 const GOLD = "#c99a4a";
 const GOLD_LIGHT = "#f1d290";
+const IRIS = "#4b2c1f";
+
+const outline = {
+  stroke: LINE,
+  strokeOpacity: 0.32,
+  strokeWidth: 0.6,
+  strokeLinejoin: "round" as const,
+};
 
 function Shading() {
   return (
     <defs>
       {/* Light from the upper left: lifts the near edge, deepens the far edge. */}
       <linearGradient id="nyota-form" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stopColor="#fff7e6" stopOpacity=".28" />
+        <stop offset="0" stopColor="#fff7e6" stopOpacity=".3" />
         <stop offset=".38" stopColor="#fff7e6" stopOpacity="0" />
         <stop offset=".7" stopColor="#2a1018" stopOpacity="0" />
-        <stop offset="1" stopColor="#2a1018" stopOpacity=".3" />
+        <stop offset="1" stopColor="#2a1018" stopOpacity=".28" />
       </linearGradient>
       <linearGradient id="nyota-drop" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#fff7e6" stopOpacity=".16" />
-        <stop offset=".45" stopColor="#fff7e6" stopOpacity="0" />
-        <stop offset="1" stopColor="#2a1018" stopOpacity=".26" />
+        <stop offset="0" stopColor="#fff7e6" stopOpacity=".14" />
+        <stop offset=".5" stopColor="#fff7e6" stopOpacity="0" />
+        <stop offset="1" stopColor="#2a1018" stopOpacity=".24" />
+      </linearGradient>
+      {/* Silk sheen: narrow bright bands that sit on alternate skirt folds. */}
+      <linearGradient id="nyota-silk" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#fff" stopOpacity="0" />
+        <stop offset=".45" stopColor="#fff" stopOpacity=".2" />
+        <stop offset="1" stopColor="#fff" stopOpacity=".04" />
       </linearGradient>
       <radialGradient id="nyota-cheek">
-        <stop offset="0" stopColor="#e0727a" stopOpacity=".42" />
-        <stop offset="1" stopColor="#e0727a" stopOpacity="0" />
+        <stop offset="0" stopColor="#e2737c" stopOpacity=".36" />
+        <stop offset="1" stopColor="#e2737c" stopOpacity="0" />
       </radialGradient>
       <linearGradient id="nyota-sheen" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#fff" stopOpacity=".26" />
-        <stop offset=".5" stopColor="#fff" stopOpacity="0" />
+        <stop offset="0" stopColor="#fff" stopOpacity=".3" />
+        <stop offset=".6" stopColor="#fff" stopOpacity="0" />
       </linearGradient>
       <radialGradient id="nyota-shadow">
-        <stop offset="0" stopColor="#3a1f27" stopOpacity=".3" />
+        <stop offset="0" stopColor="#3a1f27" stopOpacity=".32" />
         <stop offset="1" stopColor="#3a1f27" stopOpacity="0" />
       </radialGradient>
     </defs>
   );
 }
 
-/** A narrow embroidered band: a trim stripe with a line of tiny gold beads. */
+/** Zari border: a trim stripe with a running line of tiny gold beads. */
 function Border({
   d,
   trim,
@@ -65,28 +81,55 @@ function Border({
 }) {
   return (
     <g fill="none" strokeLinecap="round">
+      <path d={d} stroke={GOLD} strokeWidth={width + 1} />
       <path d={d} stroke={trim} strokeWidth={width} />
       {beads && (
         <path
           d={d}
           stroke={GOLD_LIGHT}
           strokeWidth={width * 0.42}
-          strokeDasharray="0.1 2.4"
+          strokeDasharray="0.1 2.2"
         />
       )}
     </g>
   );
 }
 
-function Hand({ cx, cy, skin }: { cx: number; cy: number; skin: string }) {
+/** A small paisley (buta), the classic woven motif. */
+function Buta({
+  x,
+  y,
+  fill,
+  s = 1,
+}: {
+  x: number;
+  y: number;
+  fill: string;
+  s?: number;
+}) {
+  return (
+    <path
+      transform={`translate(${x} ${y}) scale(${s})`}
+      d="M0 2.4C-2.4 2.4-2.6-.9-.5-2.3C.2-2.8 1.2-3 1.4-3.9C2.6-1.2 2.4 2.4 0 2.4Z"
+      fill={fill}
+    />
+  );
+}
+
+/** Relaxed hand with a hint of the thumb; drawn for the left arm and mirrored. */
+function Hand({ skin }: { skin: string }) {
   return (
     <g>
-      <ellipse cx={cx} cy={cy} rx="3.1" ry="3.9" fill={skin} />
       <path
-        d={`M${cx - 1.6} ${cy + 1.6}q1.6 1.4 3.2 0`}
+        d="M-21.6 52.6Q-22.6 57.4-20.4 60Q-18.2 61.2-16.8 58.6Q-16.2 55.6-17 52.6Z"
+        fill={skin}
+        {...outline}
+      />
+      <path
+        d="M-17.2 54.4Q-15.6 55.6-16.4 57.4"
         stroke={INK}
-        strokeOpacity=".22"
-        strokeWidth=".6"
+        strokeOpacity=".2"
+        strokeWidth=".55"
         fill="none"
       />
     </g>
@@ -154,11 +197,15 @@ export function Character({
   const flared = attire.shape !== "straight";
   const clothes = occasion === "sangeet" ? attire.sangeet : attire.color;
   const trim = attire.trim;
-  const skirt = saree
-    ? "M-12.5 30Q0 33 12.5 30L18.6 95Q0 102-18.6 95Z"
-    : "M-12.5 30Q0 33 12.5 30L29 92Q0 104-29 92Z";
   const hem =
-    attire.detail === "sash" ? 80 : attire.detail === "waistcoat" ? 60 : 72;
+    attire.detail === "sash" ? 80 : attire.detail === "waistcoat" ? 62 : 74;
+  const skirt = saree
+    ? "M-11 30Q0 33 11 30Q15 60 18.4 95Q0 101.6-18.4 95Q-15 60-11 30Z"
+    : "M-11 30Q0 33 11 30Q19.6 58 28.6 92Q0 103.4-28.6 92Q-19.6 58-11 30Z";
+  const coat = `M-7.4 11Q-14.6 11.8-18.2 16.4Q-19.8 40-18.8 ${hem}Q0 ${hem + 3.6} 18.8 ${hem}Q19.8 40 18.2 16.4Q14.6 11.8 7.4 11Z`;
+  const face = feminine
+    ? "M-9.8-8Q-10 3-4.4 7.2Q0 9.2 4.4 7.2Q10 3 9.8-8Q9.6-18.6 0-18.8Q-9.6-18.6-9.8-8Z"
+    : "M-10.4-8Q-10.6 4-5 8Q0 10.2 5 8Q10.6 4 10.4-8Q10.2-19 0-19.2Q-10.2-19-10.4-8Z";
 
   return (
     <g
@@ -175,33 +222,44 @@ export function Character({
       data-cut={flared ? "draped" : "tailored"}
     >
       <Shading />
-      <ellipse cx="0" cy="104.5" rx="27" ry="5.5" fill="url(#nyota-shadow)" />
+      <ellipse cx="0" cy="104.5" rx="26" ry="5.2" fill="url(#nyota-shadow)" />
       <g className={`character-body character-${motion}`}>
-        {/* Long hair and braids fall behind the shoulders. */}
+        {/* Long hair falls behind the shoulders. */}
         {(style === "waves" || style === "braid" || style === "halfup") && (
-          <path
-            d={
-              style === "braid"
-                ? "M-11-10Q-14 2-12 12L-4 9Z"
-                : "M-11-10Q-16 6-14 27Q-12 36-5 33L-3 8ZM11-10Q15 8 12 24Q9 30 5 27L4 6Z"
-            }
-            fill={hair}
-          />
+          <g>
+            <path
+              d={
+                style === "braid"
+                  ? "M-10.4-10Q-13.6 2-11.6 12L-4 9Z"
+                  : "M-10.4-10Q-15.4 6-13.6 26Q-12.4 34.6-5.6 32.6L-3 8ZM10.4-10Q14.6 8 12 25Q9.4 31 5.2 27.6L4 6Z"
+              }
+              fill={hair}
+            />
+            {style !== "braid" && (
+              <path
+                d="M-12.4 2Q-12.8 16-10 28M11.6 4Q11.6 16 9 24"
+                stroke="#fff"
+                strokeOpacity=".1"
+                strokeWidth="1"
+                fill="none"
+              />
+            )}
+          </g>
         )}
         {style === "curly" && (
           <g fill={hair}>
             {[
-              [-13, -6, 5],
-              [-15, 3, 5.4],
-              [-14, 13, 5.2],
-              [-11, 22, 4.6],
-              [13, -6, 5],
-              [15, 3, 5.4],
-              [14, 13, 5.2],
-              [11, 21, 4.4],
-              [-8, -15, 5],
-              [8, -15, 5],
-              [0, -19, 5.4],
+              [-12.4, -6, 4.8],
+              [-14.4, 3, 5.2],
+              [-13.6, 12.6, 5],
+              [-11, 21, 4.4],
+              [12.4, -6, 4.8],
+              [14.4, 3, 5.2],
+              [13.6, 12.6, 5],
+              [11, 20.4, 4.2],
+              [-7.6, -15, 4.8],
+              [7.6, -15, 4.8],
+              [0, -18.6, 5.2],
             ].map(([cx, cy, cr]) => (
               <circle key={`${cx}${cy}`} cx={cx} cy={cy} r={cr} />
             ))}
@@ -215,13 +273,13 @@ export function Character({
         )}
         {style === "chignon" && (
           <g>
-            <circle cx="-8.4" cy="4.6" r="5" fill={hair} />
+            <circle cx="-8" cy="4.4" r="4.8" fill={hair} />
             <g fill="#fffaf0">
               {[0, 1, 2, 3, 4, 5].map((i) => (
                 <circle
                   key={i}
-                  cx={-8.4 + Math.cos(1.6 + i * 0.5) * 5.4}
-                  cy={4.6 + Math.sin(1.6 + i * 0.5) * 5.4}
+                  cx={-8 + Math.cos(1.6 + i * 0.5) * 5.2}
+                  cy={4.4 + Math.sin(1.6 + i * 0.5) * 5.2}
                   r="1.1"
                 />
               ))}
@@ -231,69 +289,66 @@ export function Character({
 
         {flared ? (
           <g>
-            {/* Lehenga or anarkali: a fitted bodice over a full, pleated skirt. */}
-            <path d={skirt} fill={clothes} />
-            <path d={skirt} fill="url(#nyota-form)" />
-            <path d={skirt} fill="url(#nyota-drop)" />
-            <g
-              stroke={INK}
-              strokeOpacity=".16"
-              strokeWidth=".8"
-              fill="none"
-              opacity={saree ? 0 : 1}
-            >
-              {[-3, -2, -1, 0, 1, 2, 3].map((i) => (
+            {/* Lehenga or saree skirt, with silk folds catching the light. */}
+            <path d={skirt} fill={clothes} {...outline} />
+            {!saree &&
+              [-2, -1, 0, 1, 2].map((i) => (
                 <path
                   key={i}
-                  d={`M${i * 3.2} 34Q${i * 6.5} 64 ${i * 8.6} ${96 - Math.abs(i) * 0.9}`}
+                  d={`M${i * 4 - 1.4} 33Q${i * 8 - 2} 62 ${i * 11 - 3.4} 96L${i * 11 + 2.2} 96.6Q${i * 8 + 2} 62 ${i * 4 + 1.4} 33Z`}
+                  fill="url(#nyota-silk)"
                 />
               ))}
-            </g>
+            <path d={skirt} fill="url(#nyota-form)" />
+            <path d={skirt} fill="url(#nyota-drop)" />
+            {!saree && (
+              <g stroke={INK} strokeOpacity=".14" strokeWidth=".7" fill="none">
+                {[-3, -2, -1, 0, 1, 2, 3].map((i) => (
+                  <path
+                    key={i}
+                    d={`M${i * 2.9} 34Q${i * 6.4} 64 ${i * 8.8} ${96 - Math.abs(i) * 0.9}`}
+                  />
+                ))}
+              </g>
+            )}
             {attire.detail === "pleats" && (
-              <g stroke={trim} strokeOpacity=".75" strokeWidth="1.1">
+              <g stroke={trim} strokeOpacity=".7" strokeWidth="1">
                 {[-2.5, -1.5, -0.5, 0.5, 1.5, 2.5].map((i) => (
-                  <path key={i} d={`M${i * 3.6} 35L${i * 9.6} 94`} />
+                  <path key={i} d={`M${i * 3.4} 35L${i * 9.8} 94`} />
                 ))}
               </g>
             )}
             {attire.detail === "tiers" &&
-              [52, 72].map((ty, i) => (
+              [54, 74].map((ty, i) => (
                 <Border
                   key={ty}
-                  d={`M${-17 - i * 5} ${ty}Q0 ${ty + 7 + i * 2} ${17 + i * 5} ${ty}`}
+                  d={`M${-16.6 - i * 5.6} ${ty}Q0 ${ty + 7 + i * 2} ${16.6 + i * 5.6} ${ty}`}
                   trim={trim}
-                  width={2.4}
+                  width={2.2}
                 />
               ))}
-            {attire.detail === "floral" && (
-              <g fill={trim}>
+            {(attire.detail === "floral" || attire.detail === "drape") && (
+              <g>
                 {[
-                  [-9, 46],
-                  [8, 52],
-                  [-16, 66],
-                  [0, 64],
-                  [15, 74],
-                  [-6, 82],
-                  [20, 88],
-                  [-22, 86],
-                ].map(([bx, by]) => (
-                  <g key={`${bx}${by}`} transform={`translate(${bx} ${by})`}>
-                    {[0, 72, 144, 216, 288].map((r) => (
-                      <ellipse
-                        key={r}
-                        cy="-1.6"
-                        rx=".9"
-                        ry="1.6"
-                        transform={`rotate(${r})`}
-                        opacity=".85"
-                      />
-                    ))}
-                    <circle r=".8" fill={GOLD_LIGHT} />
-                  </g>
+                  [-8, 46],
+                  [7, 50],
+                  [-15, 64],
+                  [1, 62],
+                  [14, 72],
+                  [-6, 80],
+                  [20, 86],
+                  [-21, 84],
+                ].map(([bx, by], i) => (
+                  <Buta
+                    key={i}
+                    x={bx}
+                    y={by}
+                    fill={attire.detail === "floral" ? trim : GOLD_LIGHT}
+                    s={attire.detail === "floral" ? 1.1 : 0.75}
+                  />
                 ))}
               </g>
             )}
-            {/* Heavy embroidered hem, then a fine gold edge. */}
             {saree ? (
               <g>
                 {/* Front pleats tucked at the waist */}
@@ -302,116 +357,164 @@ export function Character({
                     <path key={px} d={`M${px} 34L${px * 1.5 - 2} 97`} />
                   ))}
                 </g>
-                <Border d="M-18 92.4Q0 99 18 92.4" trim={trim} width={4.6} />
+                {[
+                  [-10, 60],
+                  [-12, 78],
+                  [10, 70],
+                  [12, 86],
+                ].map(([bx, by], i) => (
+                  <Buta key={i} x={bx} y={by} fill={trim} s={0.9} />
+                ))}
+                <Border
+                  d="M-17.8 92.4Q0 98.8 17.8 92.4"
+                  trim={trim}
+                  width={4.4}
+                />
               </g>
             ) : (
               <g>
-                <Border d="M-28 89Q0 100 28 89" trim={trim} width={5.4} />
+                <Border
+                  d="M-27.6 88.6Q0 99.6 27.6 88.6"
+                  trim={trim}
+                  width={5}
+                />
+                {/* Scalloped gota edge */}
                 <path
-                  d="M-29 92.5Q0 104 29 92.5"
+                  d={Array.from({ length: 13 }, (_, i) => {
+                    const sx = -27 + i * 4.15;
+                    const sy =
+                      92.4 + Math.sin(((sx + 28) / 56) * Math.PI) * 3.4;
+                    return `M${sx} ${sy}q2.07 2.4 4.15 0`;
+                  }).join("")}
                   stroke={GOLD}
-                  strokeWidth="1"
+                  strokeWidth=".9"
                   fill="none"
                 />
               </g>
             )}
-            {/* Bodice */}
+            {/* Blouse: sloped shoulders, round neckline, fitted waist */}
             <path
-              d="M-8 12L-15.5 15.5Q-16.5 24-13 32H13Q16.5 24 15.5 15.5L8 12Q0 19-8 12Z"
+              d="M-6.8 11.4Q-11 12.4-13.6 15.6Q-14.2 23.4-11 31Q0 33.6 11 31Q14.2 23.4 13.6 15.6Q11 12.4 6.8 11.4Q0 18.6-6.8 11.4Z"
               fill={clothes}
+              {...outline}
             />
             <path
-              d="M-8 12L-15.5 15.5Q-16.5 24-13 32H13Q16.5 24 15.5 15.5L8 12Q0 19-8 12Z"
+              d="M-6.8 11.4Q-11 12.4-13.6 15.6Q-14.2 23.4-11 31Q0 33.6 11 31Q14.2 23.4 13.6 15.6Q11 12.4 6.8 11.4Q0 18.6-6.8 11.4Z"
               fill="url(#nyota-form)"
             />
-            <Border d="M-13 31.2Q0 34.4 13 31.2" trim={trim} width={2.6} />
             <path
-              d="M-8 12.6Q0 19.8 8 12.6"
+              d="M-6.8 12Q0 19.4 6.8 12"
               stroke={trim}
-              strokeWidth="1.6"
+              strokeWidth="1.5"
               fill="none"
             />
+            {/* Kamarbandh: a fine gold waist chain with a small pendant */}
+            <path
+              d="M-11 31.2Q0 34.4 11 31.2"
+              stroke={GOLD}
+              strokeWidth="1.3"
+              fill="none"
+            />
+            <path
+              d="M-11 31.2Q0 34.4 11 31.2"
+              stroke={GOLD_LIGHT}
+              strokeWidth=".7"
+              strokeDasharray="0.1 1.6"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <path d="M0 33.2l1.2 1.6-1.2 1.8-1.2-1.8Z" fill={GOLD} />
           </g>
         ) : (
           <g>
             {/* Churidar, then the long coat over it. */}
             <path
-              d="M-12 58L-10.5 98H-3.4L-.6 64L1 64L3.6 98H10.6L12 58Z"
+              d="M-11.6 58L-10.2 98H-3.4L-.6 64L1 64L3.6 98H10.4L11.6 58Z"
               fill={outfit === 1 ? "#e3cfa6" : "#efe4cf"}
+              {...outline}
             />
-            <g stroke={INK} strokeOpacity=".18" strokeWidth=".7" fill="none">
-              <path d="M-10.6 90q3.4 1.4 7 0M-10.5 94q3.4 1.4 7 0M3.6 90q3.4 1.4 7 0M3.7 94q3.4 1.4 7 0" />
+            <g stroke={INK} strokeOpacity=".16" strokeWidth=".6" fill="none">
+              <path d="M-10.4 88q3.4 1.3 7 0M-10.3 91.6q3.4 1.3 7 0M-10.2 95q3.4 1.3 7 0M3.6 88q3.4 1.3 7 0M3.7 91.6q3.4 1.3 7 0M3.8 95q3.4 1.3 7 0" />
             </g>
+            <path d={coat} fill={clothes} {...outline} />
+            <path d={coat} fill="url(#nyota-form)" />
+            <path d={coat} fill="url(#nyota-drop)" />
+            {/* Side vents and the front opening */}
             <path
-              d={`M-7.5 11.5L-18 16Q-20 40-18.5 ${hem}Q0 ${hem + 3.5} 18.5 ${hem}Q20 40 18 16L7.5 11.5Z`}
-              fill={clothes}
-            />
-            <path
-              d={`M-7.5 11.5L-18 16Q-20 40-18.5 ${hem}Q0 ${hem + 3.5} 18.5 ${hem}Q20 40 18 16L7.5 11.5Z`}
-              fill="url(#nyota-form)"
-            />
-            <path
-              d={`M-7.5 11.5L-18 16Q-20 40-18.5 ${hem}Q0 ${hem + 3.5} 18.5 ${hem}Q20 40 18 16L7.5 11.5Z`}
-              fill="url(#nyota-drop)"
+              d={`M-17.6 ${hem - 12}L-18.6 ${hem}M17.6 ${hem - 12}L18.6 ${hem}`}
+              stroke={INK}
+              strokeOpacity=".2"
+              strokeWidth=".7"
             />
             <Border
-              d={`M-18.2 ${hem - 1.6}Q0 ${hem + 1.9} 18.2 ${hem - 1.6}`}
+              d={`M-18.4 ${hem - 1.4}Q0 ${hem + 2} 18.4 ${hem - 1.4}`}
               trim={trim}
-              width={3}
+              width={2.6}
             />
-            {/* Placket and mandarin collar */}
             <path d={`M.4 15V${hem + 1}`} stroke={trim} strokeWidth="1.4" />
             {attire.detail !== "waistcoat" && (
               <g fill={GOLD_LIGHT} stroke={GOLD} strokeWidth=".4">
-                {[22, 30, 38, 46, 54].map((by) => (
-                  <circle key={by} cx="2.1" cy={by} r="1" />
+                {[22, 29, 36, 43, 50, 57].map((by) => (
+                  <circle key={by} cx="2.1" cy={by} r=".95" />
                 ))}
               </g>
             )}
+            {/* Mandarin collar with a zari edge */}
             <path
-              d="M-7.6 10.4Q0 13.6 7.6 10.4L7.2 15Q0 17.8-7.2 15Z"
+              d="M-7.4 10Q0 13.2 7.4 10L7 14.8Q0 17.6-7 14.8Z"
               fill={clothes}
-              stroke={trim}
-              strokeWidth="1.1"
+              {...outline}
             />
-            {attire.detail === "brocade" && (
-              <g fill={trim} opacity=".8">
-                {[
-                  [-12, 24],
-                  [-6, 34],
-                  [-13, 44],
-                  [-7, 54],
-                  [-12, 64],
-                  [7, 26],
-                  [13, 36],
-                  [7, 46],
-                  [13, 56],
-                  [8, 66],
-                ].map(([bx, by]) => (
-                  <path
-                    key={`${bx}${by}`}
-                    d={`M${bx} ${by - 1.8}l1.4 1.8-1.4 1.8-1.4-1.8Z`}
-                  />
-                ))}
-              </g>
-            )}
+            <path
+              d="M-7 14.8Q0 17.6 7 14.8"
+              stroke={trim}
+              strokeWidth="1.2"
+              fill="none"
+            />
             {attire.detail === "panels" && (
               <g stroke={trim} strokeOpacity=".7" strokeWidth="1">
                 <path d={`M-9 18V${hem - 3}M10 18V${hem - 3}`} />
               </g>
             )}
+            {attire.detail === "brocade" && (
+              <g>
+                {[
+                  [-12, 24],
+                  [-6.4, 33],
+                  [-13, 42],
+                  [-7, 51],
+                  [-12, 60],
+                  [7.6, 27],
+                  [13, 36],
+                  [7.4, 45],
+                  [13, 54],
+                  [8.4, 64],
+                ].map(([bx, by], i) => (
+                  <Buta key={i} x={bx} y={by} fill={trim} s={1} />
+                ))}
+              </g>
+            )}
             {attire.detail === "waistcoat" && (
               <g>
                 <path
-                  d="M-7 15L0 21L7 15L13 19Q14 37 13.5 53L2.5 56L0 51L-2.5 56L-13.5 53Q-14 37-13 19Z"
+                  d="M-7 15L0 21L7 15L13 19Q14 37 13.6 55L2.6 58L0 53L-2.6 58L-13.6 55Q-14 37-13 19Z"
                   fill="#4e2236"
+                  {...outline}
                 />
                 <path
-                  d="M-7 15L0 21L7 15L13 19Q14 37 13.5 53L2.5 56L0 51L-2.5 56L-13.5 53Q-14 37-13 19Z"
+                  d="M-7 15L0 21L7 15L13 19Q14 37 13.6 55L2.6 58L0 53L-2.6 58L-13.6 55Q-14 37-13 19Z"
                   fill="url(#nyota-form)"
                   stroke={trim}
-                  strokeWidth="1"
+                  strokeWidth=".9"
                 />
+                {[
+                  [-8, 30],
+                  [8, 30],
+                  [-8.6, 44],
+                  [8.6, 44],
+                ].map(([bx, by], i) => (
+                  <Buta key={i} x={bx} y={by} fill={trim} s={0.9} />
+                ))}
                 <g fill={GOLD_LIGHT}>
                   {[27, 35, 43].map((by) => (
                     <circle key={by} cx="0" cy={by} r=".9" />
@@ -421,26 +524,47 @@ export function Character({
             )}
             {attire.detail === "sash" && (
               <g>
+                {/* Stole over the left shoulder, falling to the hip */}
                 <path
-                  d="M-12 15L18 64L13.5 72L-16.5 23Z"
+                  d="M-11.6 14.6L18.4 64.4L13.6 72.6L-16.6 22.4Z"
                   fill={trim}
-                  opacity=".9"
+                  {...outline}
                 />
                 <path
-                  d="M-12 15L18 64M-16.5 23L13.5 72"
-                  stroke={GOLD}
-                  strokeWidth=".8"
+                  d="M-11.6 14.6L18.4 64.4L13.6 72.6L-16.6 22.4Z"
+                  fill="url(#nyota-form)"
                 />
+                <path
+                  d="M-11.6 14.6L18.4 64.4M-16.6 22.4L13.6 72.6"
+                  stroke={GOLD}
+                  strokeWidth="1"
+                />
+              </g>
+            )}
+            {(attire.detail === "brocade" || attire.detail === "sash") && (
+              /* A long mala of pearls with a single ruby */
+              <g>
+                <path
+                  d="M-6.6 15Q-4 40 0 42Q4 40 6.6 15"
+                  stroke="#fff6e6"
+                  strokeWidth="1.5"
+                  strokeDasharray="0.1 2"
+                  strokeLinecap="round"
+                  fill="none"
+                />
+                <path d="M0 41.4l1.6 2-1.6 2.4-1.6-2.4Z" fill="#b53b54" />
               </g>
             )}
             {/* Mojari with a curled toe */}
             <path
-              d="M-10.8 97.4Q-15 99-17.6 103.6Q-10 105-3.2 103.8V98Z"
+              d="M-10.6 97.4Q-15 99-17.6 103.6Q-10 105-3.2 103.8V98Z"
               fill="#6b3b28"
+              {...outline}
             />
             <path
-              d="M3.4 98V103.8Q10 105 17.6 103.6Q15 99 10.8 97.4Z"
+              d="M3.4 98V103.8Q10 105 17.6 103.6Q15 99 10.6 97.4Z"
               fill="#6b3b28"
+              {...outline}
             />
             <path
               d="M-14 101H-5M5 101H14"
@@ -454,12 +578,14 @@ export function Character({
           <g>
             {/* The pallu falls down the back, behind the arm. */}
             <path
-              d="M-15.6 15Q-24.6 42-22 76L-14.4 72Q-15.6 42-10.6 19Z"
+              d="M-14.6 15Q-23.6 42-21 76L-13.4 72Q-14.6 42-10 19Z"
               fill={clothes}
+              {...outline}
             />
-            <Border d="M-21.6 75Q-23.8 44-16 16.6" trim={trim} width={2.6} />
+            <Border d="M-20.6 75Q-22.8 44-15.2 16.6" trim={trim} width={2.4} />
           </g>
         )}
+
         {/* Arms: sleeve, then forearm, hand and bangles. */}
         {[-1, 1].map((side) => (
           <g
@@ -471,115 +597,153 @@ export function Character({
               {flared ? (
                 <>
                   <path
-                    d="M-16.5 15.5Q-22.4 33.8-22.6 53H-17.4Q-16.4 38-11.6 24Z"
+                    d="M-14 15.4Q-19.6 30-20.4 53.4H-16.4Q-15.8 36-11.4 22Z"
                     fill={skin}
+                    {...outline}
                   />
                   <path
-                    d="M-16.5 15.5Q-21 25-21.6 33.6L-15.4 35Q-13.8 27-10.6 21.6Z"
+                    d="M-14 15.4Q-19.6 30-20.4 53.4H-16.4Q-15.8 36-11.4 22Z"
+                    fill="url(#nyota-form)"
+                    opacity=".6"
+                  />
+                  <path
+                    d="M-13.8 15.2Q-17.8 19-18.8 30.4L-13.4 31.6Q-12.6 23-10.6 19.4Z"
                     fill={clothes}
+                    {...outline}
                   />
                   <path
-                    d="M-21.6 33.6L-15.4 35"
+                    d="M-18.8 30.4L-13.4 31.6"
                     stroke={trim}
                     strokeWidth="1.6"
                   />
-                  <path
-                    d="M-22.8 48.6h5.6M-22.8 50.8h5.6"
-                    stroke={GOLD}
-                    strokeWidth="1.1"
-                    strokeLinecap="round"
-                  />
+                  {/* Bangles: gold with a couple of glass ones for colour */}
+                  {[46.4, 48.2, 50, 51.8].map((by, i) => (
+                    <path
+                      key={by}
+                      d={`M-20.6 ${by}h4.4`}
+                      stroke={i === 1 ? "#b53b54" : i === 2 ? GOLD_LIGHT : GOLD}
+                      strokeWidth="1.1"
+                      strokeLinecap="round"
+                    />
+                  ))}
                 </>
               ) : (
                 <>
                   <path
-                    d="M-17.8 15.6Q-23.4 34-23.6 52.6L-16.4 54Q-15.4 37-11.2 22.4Z"
+                    d="M-17.6 15.6Q-22.6 33-22.4 53.2L-15.8 54Q-15 37-11 22.4Z"
                     fill={clothes}
+                    {...outline}
                   />
                   <path
-                    d="M-17.8 15.6Q-23.4 34-23.6 52.6L-16.4 54Q-15.4 37-11.2 22.4Z"
+                    d="M-17.6 15.6Q-22.6 33-22.4 53.2L-15.8 54Q-15 37-11 22.4Z"
                     fill="url(#nyota-form)"
                   />
                   <path
-                    d="M-23.5 50.4L-16.6 51.8"
+                    d="M-22.4 51L-15.8 52"
                     stroke={trim}
-                    strokeWidth="2.6"
+                    strokeWidth="2.4"
                   />
                 </>
               )}
-              <Hand cx={-20} cy={56.4} skin={skin} />
+              <Hand skin={skin} />
             </g>
           </g>
         ))}
 
         {attire.detail === "pallu" && (
           <g>
-            {/* Pallu: across the waist, over the left shoulder and down the back. */}
+            {/* ...and across the body to the right hip. */}
             <path
-              d="M13 33.6Q3 30.6-9.4 11.8L-16.2 15.4Q-5 31 12 46Z"
+              d="M12.6 33.6Q3 30.6-8.8 11.8L-15.4 15.4Q-5 31 11.6 46Z"
               fill={clothes}
+              {...outline}
             />
             <path
-              d="M13 33.6Q3 30.6-9.4 11.8L-16.2 15.4Q-5 31 12 46Z"
+              d="M12.6 33.6Q3 30.6-8.8 11.8L-15.4 15.4Q-5 31 11.6 46Z"
               fill="url(#nyota-form)"
             />
-            <Border d="M12 45.4Q-5 30.4-15.8 15.8" trim={trim} width={3} />
+            <Border d="M11.6 45.4Q-5 30.4-15 15.8" trim={trim} width={2.8} />
           </g>
         )}
+
         {/* Dupatta: a sheer drape across one shoulder. */}
         {attire.detail === "drape" && (
           <g>
             <path
-              d="M-10 13.4Q2 26 21 77L15 88Q0 52-16.8 21Z"
+              d="M-9.4 13.4Q2 26 20.6 77L14.6 88Q0 52-16 21Z"
               fill={trim}
-              opacity=".55"
+              opacity=".5"
             />
             <path
-              d="M-10 13.4Q2 26 21 77M-16.8 21Q0 52 15 88"
+              d="M-9.4 13.4Q2 26 20.6 77M-16 21Q0 52 14.6 88"
               stroke={GOLD}
-              strokeWidth=".9"
-              strokeDasharray="0.1 2.2"
+              strokeWidth="1"
+              strokeDasharray="0.1 2"
               strokeLinecap="round"
               fill="none"
             />
           </g>
         )}
 
-        {/* Neck */}
-        <path d="M-3.6 4V14Q0 17.6 3.6 14V4Z" fill={skin} />
-        <path d="M-3.6 9.5Q0 12 3.6 9.5V4H-3.6Z" fill={INK} opacity=".1" />
+        {/* Neck, with a soft shadow under the jaw */}
+        <path
+          d={
+            feminine
+              ? "M-3.2 4V14Q0 17 3.2 14V4Z"
+              : "M-3.8 4V14Q0 17.4 3.8 14V4Z"
+          }
+          fill={skin}
+        />
+        <path d="M-3.8 6.4Q0 11.6 3.8 6.4V4H-3.8Z" fill={INK} opacity=".12" />
         {flared && (
           <g>
+            {/* Layered necklace: a fine chain and a kundan choker */}
             <path
-              d="M-6.6 12.6Q0 20.4 6.6 12.6"
+              d="M-4.6 10.6Q0 14.6 4.6 10.6"
               stroke={GOLD}
-              strokeWidth="1.1"
+              strokeWidth="1.6"
               fill="none"
             />
-            <path d="M0 17.4l1.6 2-1.6 2.2-1.6-2.2Z" fill="#b53b54" />
+            <path
+              d="M-4.6 10.6Q0 14.6 4.6 10.6"
+              stroke="#fff4dc"
+              strokeWidth=".7"
+              strokeDasharray="0.1 1.4"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <path
+              d="M-6.2 12.6Q0 20.4 6.2 12.6"
+              stroke={GOLD}
+              strokeWidth=".7"
+              fill="none"
+            />
+            <path d="M0 17.2l1.5 1.9-1.5 2.1-1.5-2.1Z" fill="#b53b54" />
           </g>
         )}
 
         <g className="character-head">
           {style === "bun" && (
             <g>
-              <circle cx="7.4" cy="-17.6" r="6.6" fill={hair} />
+              <circle cx="7" cy="-17.2" r="6.2" fill={hair} />
               <path
-                d="M2 -21.6Q7.4 -26.6 13.4 -20.8"
+                d="M2-21.2Q7-26 12.8-20.4"
                 stroke="url(#nyota-sheen)"
                 strokeWidth="2"
                 fill="none"
               />
               {/* Gajra: a ring of jasmine buds around the bun. */}
-              <g fill="#fffaf0">
+              <g fill="#fffaf0" stroke="#e6dcc4" strokeWidth=".3">
                 {Array.from({ length: 9 }, (_, i) => {
                   const a = (i / 9) * Math.PI * 1.4 + 0.2;
                   return (
-                    <circle
+                    <ellipse
                       key={i}
-                      cx={7.4 + Math.cos(a) * 6.8}
-                      cy={-17.6 + Math.sin(a) * 6.8}
-                      r="1.2"
+                      cx={7 + Math.cos(a) * 6.4}
+                      cy={-17.2 + Math.sin(a) * 6.4}
+                      rx="1.1"
+                      ry="1.5"
+                      transform={`rotate(${(a * 180) / Math.PI} ${7 + Math.cos(a) * 6.4} ${-17.2 + Math.sin(a) * 6.4})`}
                     />
                   );
                 })}
@@ -588,93 +752,145 @@ export function Character({
           )}
           {style === "bob" && (
             <path
-              d="M-12.8 5.4L-13.4-8Q-13-21.6 0-21.6Q13-21.6 13.4-8L12.8 5.4Q9.6 6.6 8.4 1Z"
+              d="M-12.4 5.2L-13-8Q-12.6-21.4 0-21.4Q12.6-21.4 13-8L12.4 5.2Q9.4 6.4 8.2 1Z"
               fill={hair}
             />
           )}
           {/* Ears */}
-          <ellipse cx="-10.2" cy="-4" rx="1.9" ry="2.8" fill={skin} />
-          <ellipse cx="10.2" cy="-4" rx="1.9" ry="2.8" fill={skin} />
+          <ellipse
+            cx="-9.9"
+            cy="-4"
+            rx="1.8"
+            ry="2.7"
+            fill={skin}
+            {...outline}
+          />
+          <ellipse
+            cx="9.9"
+            cy="-4"
+            rx="1.8"
+            ry="2.7"
+            fill={skin}
+            {...outline}
+          />
           {feminine && (
-            <g fill={GOLD}>
-              {[-10.4, 10.4].map((ex) => (
+            <g>
+              {/* Jhumkas */}
+              {[-10.1, 10.1].map((ex) => (
                 <g key={ex}>
-                  <circle cx={ex} cy="-.6" r=".9" />
-                  <path d={`M${ex - 1.8} 3.6Q${ex} -.2 ${ex + 1.8} 3.6Z`} />
-                  <circle cx={ex} cy="4.4" r=".6" fill={GOLD_LIGHT} />
+                  <circle cx={ex} cy="-.8" r=".9" fill={GOLD} />
+                  <path
+                    d={`M${ex - 1.8} 3.4Q${ex} -.4 ${ex + 1.8} 3.4Z`}
+                    fill={GOLD}
+                  />
+                  <path
+                    d={`M${ex - 1.8} 3.4h3.6`}
+                    stroke="#fff4dc"
+                    strokeWidth=".6"
+                    strokeDasharray="0.1 .9"
+                    strokeLinecap="round"
+                  />
+                  <circle cx={ex} cy="4.2" r=".55" fill="#b53b54" />
                 </g>
               ))}
             </g>
           )}
           {/* Face */}
+          <path d={face} fill={skin} {...outline} />
+          <path d={face} fill="url(#nyota-form)" opacity=".55" />
+          <ellipse cx="-5.4" cy=".8" rx="3" ry="2" fill="url(#nyota-cheek)" />
+          <ellipse cx="5.4" cy=".8" rx="3" ry="2" fill="url(#nyota-cheek)" />
+          {/* Brows: tapered strokes, finer and more arched for women */}
           <path
-            d="M-10.4-8Q-10.6 3.6-4.4 7.4Q0 9.6 4.4 7.4Q10.6 3.6 10.4-8Q10.2-19 0-19Q-10.2-19-10.4-8Z"
-            fill={skin}
-          />
-          <path
-            d="M-10.4-8Q-10.6 3.6-4.4 7.4Q0 9.6 4.4 7.4Q10.6 3.6 10.4-8Q10.2-19 0-19Q-10.2-19-10.4-8Z"
-            fill="url(#nyota-form)"
-            opacity=".7"
-          />
-          <ellipse
-            cx="-5.6"
-            cy=".6"
-            rx="3.2"
-            ry="2.2"
-            fill="url(#nyota-cheek)"
-          />
-          <ellipse
-            cx="5.6"
-            cy=".6"
-            rx="3.2"
-            ry="2.2"
-            fill="url(#nyota-cheek)"
-          />
-          {/* Brows */}
-          <path
-            d="M-6.8-8.2Q-4.4-9.8-1.9-8.6M1.9-8.6Q4.4-9.8 6.8-8.2"
+            d={
+              feminine
+                ? "M-6.8-8.2Q-4.6-10-1.9-8.8Q-4.4-9.2-6.8-8.2ZM1.9-8.8Q4.6-10 6.8-8.2Q4.4-9.2 1.9-8.8Z"
+                : "M-7-8.2Q-4.6-9.8-1.8-8.8L-1.9-8Q-4.6-8.8-7-7.6ZM1.8-8.8Q4.6-9.8 7-8.2L7-7.6Q4.6-8.8 1.9-8Z"
+            }
+            fill={hair}
             stroke={hair}
-            strokeWidth={feminine ? ".85" : "1.25"}
-            strokeLinecap="round"
-            fill="none"
+            strokeWidth={feminine ? ".45" : ".6"}
+            strokeLinejoin="round"
           />
           <g className="character-eyes">
             {[-1, 1].map((side) => (
-              <g key={side} transform={`translate(${side * 4.1} -4.2)`}>
-                <ellipse rx="1.6" ry="1.25" fill={INK} />
-                <circle cx=".5" cy="-.45" r=".45" fill="#fff" />
+              <g key={side} transform={`translate(${side * 4} -4.2)`}>
+                {/* Almond eye: white, a warm brown iris, a catchlight, then the lid */}
+                <path d="M-2.3 0Q0-1.9 2.3 0Q0 1.4-2.3 0Z" fill="#fffaf4" />
+                <circle cy="-.1" r="1.2" fill={IRIS} />
+                <circle cy="-.1" r=".55" fill="#1c1214" />
+                <circle cx=".45" cy="-.5" r=".36" fill="#fff" />
                 <path
                   d={
                     feminine
-                      ? `M-2.2-.6Q0-2.4 2.2-.6${side < 0 ? "L-2.9-1.4" : "L2.9-1.4"}`
-                      : "M-2.1-.7Q0-2.1 2.1-.7"
+                      ? `M-2.5.1Q0-2.3 2.5.1${side < 0 ? "M-2.4-.1L-3.2-.9" : "M2.4-.1L3.2-.9"}`
+                      : "M-2.4 0Q0-2 2.4 0"
                   }
                   stroke={INK}
-                  strokeWidth=".7"
+                  strokeWidth={feminine ? ".8" : ".7"}
                   strokeLinecap="round"
+                  fill="none"
+                />
+                <path
+                  d="M-1.8-1.9Q0-2.9 1.8-1.9"
+                  stroke={INK}
+                  strokeOpacity=".22"
+                  strokeWidth=".45"
                   fill="none"
                 />
               </g>
             ))}
           </g>
+          {/* Nose: one soft side shadow and the nostril curve */}
           <path
-            d="M.2-2.6Q-.8 .6.9 1.3"
-            stroke="#6a3328"
-            strokeOpacity=".4"
-            strokeWidth=".7"
+            d="M.4-3Q-.4 0 .2 1.3"
+            stroke="#7a3d30"
+            strokeOpacity=".32"
+            strokeWidth=".65"
             strokeLinecap="round"
             fill="none"
           />
+          <path
+            d="M-1.4 1.4Q0 2.4 1.4 1.4"
+            stroke="#7a3d30"
+            strokeOpacity=".4"
+            strokeWidth=".6"
+            strokeLinecap="round"
+            fill="none"
+          />
+          {feminine && <circle cx="1.6" cy=".9" r=".42" fill={GOLD_LIGHT} />}
           {feminine ? (
-            <path d="M-2.3 3.7Q0 5.6 2.3 3.7Q0 4.3-2.3 3.7Z" fill="#b1495a" />
+            <g>
+              <path
+                d="M-2.5 3.9Q-1.2 3 0 3.6Q1.2 3 2.5 3.9Q1.3 4.3 0 4.2Q-1.3 4.3-2.5 3.9Z"
+                fill="#9e3f4c"
+              />
+              <path d="M-2.3 4Q0 6.2 2.3 4Q0 4.5-2.3 4Z" fill="#bf5b67" />
+              <path
+                d="M-.8 4.9Q0 5.3.8 4.9"
+                stroke="#fff"
+                strokeOpacity=".35"
+                strokeWidth=".4"
+                fill="none"
+              />
+            </g>
           ) : (
-            <path
-              d="M-2.2 4.1Q0 5.3 2.2 4.1"
-              stroke="#7a4038"
-              strokeWidth=".8"
-              strokeLinecap="round"
-              fill="none"
-            />
+            <g>
+              <path
+                d="M-2.4 4.1Q0 5.4 2.4 4.1"
+                stroke="#7a4038"
+                strokeWidth=".8"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <path
+                d="M-1.2 5.6Q0 6.1 1.2 5.6"
+                stroke="#7a4038"
+                strokeOpacity=".3"
+                strokeWidth=".5"
+                fill="none"
+              />
+            </g>
           )}
 
           {/* Front hair */}
@@ -683,12 +899,20 @@ export function Character({
               <path
                 d={
                   style === "bob"
-                    ? "M-11.6-5Q-13-20.4 0-20.8Q13-20.4 11.6-5Q9.4-13.6 1-15.6Q-1.6-10.6-11.6-5Z"
+                    ? "M-11.4-5Q-12.8-20.4 0-20.8Q12.8-20.4 11.4-5Q9.2-13.6 1-15.6Q-1.6-10.6-11.4-5Z"
                     : style === "pixie"
-                      ? "M-11-5.6Q-12.8-20.4 0-21Q12.4-20.4 11.2-8Q7-15.6-3-14Q-8-12.4-11-5.6Z"
-                      : "M-11-6.4Q-12.2-20.2 0-20.6Q12.2-20.2 11.4-6.4Q9.6-14.2 1.2-15.8Q-1.6-11.2-11-6.4Z"
+                      ? "M-10.8-5.6Q-12.6-20.4 0-21Q12.2-20.4 11-8Q7-15.6-3-14Q-8-12.4-10.8-5.6Z"
+                      : "M-10.6-6.4Q-11.8-20.2 0-20.6Q11.8-20.2 11-6.4Q9.4-14.2 1.2-15.8Q-1.6-11.2-10.6-6.4Z"
                 }
                 fill={hair}
+              />
+              {/* Strands and a sheen give the hair weight */}
+              <path
+                d="M-9-9Q-6-14.6 0-15.4M-6.6-13Q-2.6-16.4 1-16.4M3-16.4Q8-15.4 9.6-9.6"
+                stroke="#fff"
+                strokeOpacity=".12"
+                strokeWidth=".6"
+                fill="none"
               />
               <path
                 d="M-8-14.6Q-4-19 1.2-18.4"
@@ -718,7 +942,7 @@ export function Character({
                 </g>
               )}
               {style === "halfup" && (
-                <g transform="translate(-8.6 -15.4)">
+                <g transform="translate(-8.4 -15.2)">
                   {[0, 72, 144, 216, 288].map((a) => (
                     <ellipse
                       key={a}
@@ -745,6 +969,11 @@ export function Character({
                         ? "M-11-7Q-13.4-21-2-22.6Q4-25 9-21Q13-17 11-8Q8-16 2-16.4Q-6-14.4-11-7Z"
                         : "M-10.8-7.6Q-12.2-20.4-1.4-20.8Q10.4-21.4 11-8Q9.2-14.4 3-15Q-4.4-13.2-10.8-7.6Z"
                 }
+                fill={hair}
+              />
+              {/* Sideburns */}
+              <path
+                d="M-10.6-8.4L-10.2-3.6L-9.2-3.8L-9.4-9ZM10.6-8.4L10.2-3.6L9.2-3.8L9.4-9Z"
                 fill={hair}
               />
               {style === "part" && (
@@ -797,7 +1026,7 @@ export function Character({
                 <path d="M-5.6 2.6Q-2.6.4 0 1.8Q2.6.4 5.6 2.6Q6.8 3.2 7.2 1.6Q6.6 5 3.2 3.8Q1.4 3.2 0 3.3Q-1.4 3.2-3.2 3.8Q-6.6 5-7.2 1.6Q-6.8 3.2-5.6 2.6Z" />
               ) : (
                 <path
-                  opacity={beard === "short" ? ".55" : "1"}
+                  opacity={beard === "short" ? ".5" : ".95"}
                   d={
                     beard === "full"
                       ? "M-10.4-4Q-10.6 8-3 12.4Q0 13.6 3 12.4Q10.6 8 10.4-4Q8.6 3.6 4 5Q0 6.2-4 5Q-8.6 3.6-10.4-4Z"
@@ -821,6 +1050,7 @@ export function Character({
               <path
                 d="M-12.2-9.4Q-14-24.6 0-25.8Q14-24.6 12.2-9.4Q6-14.4 0-14Q-6-14.4-12.2-9.4Z"
                 fill="#9a2f49"
+                {...outline}
               />
               <path
                 d="M-12.2-9.4Q-14-24.6 0-25.8Q14-24.6 12.2-9.4Q6-14.4 0-14Q-6-14.4-12.2-9.4Z"
@@ -835,6 +1065,7 @@ export function Character({
               <path
                 d="M3.6-23.6Q-.6-38 5.6-40.6Q9.6-35.6 4.8-23.6Z"
                 fill="#fff6dc"
+                {...outline}
               />
               <circle cx="4.2" cy="-22.2" r="2.4" fill={GOLD} />
               <circle cx="4.2" cy="-22.2" r="1.1" fill="#3f8f7a" />
@@ -853,13 +1084,13 @@ export function Character({
             {[8, 14, 20, 26, 32, 38].map((by, i) => (
               <ellipse
                 key={by}
-                cx={-11.6 + (i % 2 ? 0.8 : -0.4)}
+                cx={-11.2 + (i % 2 ? 0.8 : -0.4)}
                 cy={by}
-                rx="3.6"
-                ry="4"
+                rx="3.4"
+                ry="3.9"
               />
             ))}
-            <path d="M-12 42.6l1.6 5-1.6 2.6-1.6-2.6Z" fill={GOLD} />
+            <path d="M-11.6 42.6l1.6 5-1.6 2.6-1.6-2.6Z" fill={GOLD} />
           </g>
         )}
 
@@ -884,7 +1115,7 @@ export function Character({
 
         {occasion === "baraat" && (
           <g>
-            {/* Brocade sherwani panels and the groom's stole */}
+            {/* Brocade sherwani panels and the groom's pearl mala */}
             <path
               d="M-10.6 15L-14.4 70L-7 76L-3 17M8.6 15L17.6 66L23.6 70L15.6 17"
               fill="#8e2f47"

@@ -3,7 +3,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { Character, Courtyard } from "@/components/illustration";
 import { ceremonyPartners } from "@/lib/appearance";
-import { flowerFor, Painted } from "@/components/painted";
+import { flowerFor, Garland, Painted, Varmala } from "@/components/painted";
 import {
   type CeremonyKind,
   type InvitationContent,
@@ -205,41 +205,14 @@ function Stage({ kind }: { kind: CeremonyKind }) {
             className={styles.garland}
             style={{ animationDelay: `${strand * -0.7}s` }}
           >
-            <path
-              d={`M${200 + strand * 100} 206q50 50 100 0`}
-              stroke="#4f6a3e"
-              strokeWidth="1.6"
+            <Garland
+              from={[200 + strand * 100, 206]}
+              to={[300 + strand * 100, 206]}
+              sag={50}
+              count={14}
+              size={11.5}
+              palette={green ? "jasmine" : "marigold"}
             />
-            {Array.from({ length: 11 }, (_, i) => (
-              <Flower
-                key={i}
-                x={202 + strand * 100 + i * 9.6}
-                y={208 + Math.sin((i / 10) * Math.PI) * 24}
-                color={
-                  green
-                    ? i % 2
-                      ? "#fff0bc"
-                      : "#eedbb3"
-                    : i % 3 === 1
-                      ? "#f2c05a"
-                      : "#e8a326"
-                }
-                size={0.58}
-              />
-            ))}
-            {/* A rose and a brass bell where each swag dips lowest */}
-            <Flower
-              x={250 + strand * 100}
-              y={236}
-              color="#b2455d"
-              size={0.62}
-            />
-            <path
-              d={`M${250 + strand * 100} 240v8`}
-              stroke="#c99a4a"
-              strokeWidth="1"
-            />
-            <path d={`M${246 + strand * 100} 254q4-9 8 0Z`} fill="#c99a4a" />
           </g>
         </g>
       ))}
@@ -249,26 +222,15 @@ function Stage({ kind }: { kind: CeremonyKind }) {
           className={styles.drop}
           style={{ animationDelay: `${0.15 + i * 0.08}s` }}
         >
-          <path d={`M${x} 196V352`} stroke="#4f6a3e" strokeWidth="1.2" />
-          {Array.from({ length: 13 }, (_, i) => (
-            <Flower
-              key={i}
-              x={x}
-              y={202 + i * 11.6}
-              color={
-                green
-                  ? i % 2
-                    ? "#fff0bc"
-                    : "#eedbb3"
-                  : i % 4 === 3
-                    ? "#b2455d"
-                    : i % 2
-                      ? "#f2c05a"
-                      : "#d98042"
-              }
-              size={0.62}
-            />
-          ))}
+          <Garland
+            from={[x, 198]}
+            to={[x, 352]}
+            sag={0}
+            count={17}
+            size={10.5}
+            palette={green ? "jasmine" : "marigold"}
+            drop={false}
+          />
         </g>
       ))}
     </g>
@@ -685,20 +647,7 @@ function Wedding({ content }: { content: InvitationContent }) {
             appearance={content.characters[waiting]}
             outfit={content.outfits[waiting]}
           />
-          <path
-            d="M459 314q-5 38 18 42q23-4 18-42"
-            stroke="#68824d"
-            strokeWidth="4"
-          />
-          {Array.from({ length: 9 }, (_, i) => (
-            <Flower
-              key={i}
-              x={459 + i * 4.5}
-              y={316 + Math.sin((i / 8) * Math.PI) * 38}
-              color={i % 2 ? "#f4dcb0" : "#b2455d"}
-              size={0.55}
-            />
-          ))}
+          <Varmala cx={477} top={314} depth={38} halfWidth={17} size={7.6} />
         </g>
         <g className={styles.procession}>
           <g className={styles.stepBounce}>
@@ -859,20 +808,7 @@ function Wedding({ content }: { content: InvitationContent }) {
                 />
                 <g className={styles.garlandX}>
                   <g className={styles.garlandY}>
-                    <path
-                      d="M326 294Q322 348 350 348Q377 348 374 294"
-                      stroke="#68824d"
-                      strokeWidth="4"
-                    />
-                    {Array.from({ length: 11 }, (_, i) => (
-                      <Flower
-                        key={i}
-                        x={350 - Math.cos((i / 10) * Math.PI) * 24}
-                        y={296 + Math.sin((i / 10) * Math.PI) * 47}
-                        color={i % 3 ? "#f4dcb0" : "#b2455d"}
-                        size={0.52}
-                      />
-                    ))}
+                    <Varmala cx={350} top={296} depth={48} halfWidth={23} />
                   </g>
                 </g>
               </g>
@@ -1251,21 +1187,13 @@ export function CeremonyArt({
                   {/* Flower malas and joined hands carry the wedding into the final portrait. */}
                   {[322, 378].map((x) => (
                     <g key={x}>
-                      <path
-                        d={`M${x - 13} 296q-8 35 13 43q21-8 13-43`}
-                        fill="none"
-                        stroke="#5f7848"
-                        strokeWidth="4"
+                      <Varmala
+                        cx={x}
+                        top={298}
+                        depth={36}
+                        halfWidth={13}
+                        size={7.2}
                       />
-                      {Array.from({ length: 9 }, (_, i) => (
-                        <Flower
-                          key={i}
-                          x={x - 12 + i * 3}
-                          y={302 + Math.sin((i / 8) * Math.PI) * 32}
-                          color={i % 2 ? "#f5e1b8" : "#bb4860"}
-                          size={0.55}
-                        />
-                      ))}
                     </g>
                   ))}
                   <path
