@@ -339,3 +339,24 @@
     padding: 28px 24px;
   }
 }
+
+/* The wardrobe: a row of illustrated guests on warm paper. */
+.parade {
+  border-radius: 18px;
+  padding: clamp(16px, 3vw, 36px) clamp(8px, 2vw, 24px) 8px;
+  background:
+    radial-gradient(
+      ellipse at 50% 90%,
+      rgb(174 139 81 / 0.18),
+      transparent 60%
+    ),
+    var(--card, #fbf6ef);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.parade svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+}

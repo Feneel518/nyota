@@ -3,6 +3,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { Character, Courtyard } from "@/components/illustration";
 import { ceremonyPartners } from "@/lib/appearance";
+import { flowerFor, Garland, Painted, Varmala } from "@/components/painted";
 import {
   type CeremonyKind,
   type InvitationContent,
@@ -56,71 +57,180 @@ function Flower({
   color?: string;
   size?: number;
 }) {
+  const sprite = flowerFor(color);
   return (
-    <g transform={`translate(${x} ${y}) scale(${size})`}>
-      <path
-        d="M0-8C8-15 14-5 8 0C15 8 5 14 0 8C-8 15-14 5-8 0C-15-8-5-14 0-8"
-        fill={color}
-      />
-      <circle r="3" fill="#fff0bf" />
-    </g>
+    <Painted
+      sprite={sprite}
+      x={x}
+      y={y}
+      size={(sprite === "jasmine" ? 22 : 19) * size}
+      // Each bloom sits at its own angle, as threaded flowers do.
+      rotate={sprite === "jasmine" ? 0 : Math.round((x * 37 + y * 13) % 360)}
+    />
   );
 }
 
 function Stage({ kind }: { kind: CeremonyKind }) {
   const green = kind === "mehendi";
-  const color = kind === "haldi" ? "#e8a326" : green ? "#74875b" : "#aa5261";
+  const silk = kind === "haldi" ? "#e39a22" : green ? "#6f8657" : "#a3394f";
+  const silkDeep = kind === "haldi" ? "#b8701a" : green ? "#4f6640" : "#6e1f35";
+  const id = `stage-${kind}`;
   return (
     <g>
-      <path d="M170 380H530L550 414H150Z" fill={color} />
-      <path d="M158 403H542M167 392H533" stroke="#edcf9b" strokeWidth="3" />
+      <defs>
+        <linearGradient id={`${id}-brass`} x1="0" x2="1">
+          <stop offset="0" stopColor="#8a6430" />
+          <stop offset=".35" stopColor="#f3d896" />
+          <stop offset=".6" stopColor="#c99a4a" />
+          <stop offset="1" stopColor="#6e4c22" />
+        </linearGradient>
+        <linearGradient id={`${id}-silk`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={silk} />
+          <stop offset="1" stopColor={silkDeep} />
+        </linearGradient>
+        <linearGradient id={`${id}-sheer`} x1="0" x2="1">
+          <stop offset="0" stopColor={silk} stopOpacity=".95" />
+          <stop offset=".5" stopColor={silk} stopOpacity=".55" />
+          <stop offset="1" stopColor={silkDeep} stopOpacity=".9" />
+        </linearGradient>
+        <linearGradient id={`${id}-marble`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fbf3e8" />
+          <stop offset="1" stopColor="#e2cdb5" />
+        </linearGradient>
+        <radialGradient id={`${id}-glow`} cy=".7">
+          <stop offset="0" stopColor="#ffe2a6" stopOpacity=".55" />
+          <stop offset="1" stopColor="#ffe2a6" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {/* Warm light pooling under the canopy */}
+      <ellipse cx="350" cy="330" rx="190" ry="120" fill={`url(#${id}-glow)`} />
+      {/* Marble dais: two steps with brass edging */}
+      <path d="M172 378H528L552 414H148Z" fill={`url(#${id}-marble)`} />
+      <path d="M148 414H552V422H148Z" fill="#cdb393" />
       <path
-        d="M193 374V185M507 374V185M181 185H519"
-        stroke="#bc9660"
-        strokeWidth="9"
+        d="M172 378H528M160 396H540M148 414H552"
+        stroke="#c99a4a"
+        strokeWidth="1.6"
+      />
+      <g fill={silk} opacity=".85">
+        {Array.from({ length: 13 }, (_, i) => (
+          <path key={i} d={`M${178 + i * 27} 401l4-4 4 4-4 4Z`} />
+        ))}
+      </g>
+      {/* Brass pillars with banded capitals */}
+      {[193, 507].map((x) => (
+        <g key={x}>
+          <rect
+            x={x - 5.5}
+            y="186"
+            width="11"
+            height="192"
+            fill={`url(#${id}-brass)`}
+          />
+          {[200, 250, 300, 350].map((by) => (
+            <rect
+              key={by}
+              x={x - 7.5}
+              y={by}
+              width="15"
+              height="4"
+              rx="2"
+              fill={`url(#${id}-brass)`}
+            />
+          ))}
+          <path d={`M${x - 11} 378h22l-3-9h-16Z`} fill={`url(#${id}-brass)`} />
+          <path d={`M${x - 10} 186h20l-4 9h-12Z`} fill={`url(#${id}-brass)`} />
+        </g>
+      ))}
+      {/* Silk canopy: a swagged roof with fold lines and a gold fringe */}
+      <path
+        d="M180 186Q262 118 350 150Q438 118 520 186L506 212Q428 170 350 196Q272 170 194 212Z"
+        fill={`url(#${id}-silk)`}
       />
       <path
-        d="M184 184Q270 124 350 160Q430 124 517 184L504 207Q426 167 350 190Q276 167 196 207Z"
-        fill={color}
+        d="M206 180Q270 140 330 156M370 156Q430 140 494 180M232 192Q290 160 340 172M360 172Q410 160 468 192"
+        stroke="#fff3d6"
+        strokeOpacity=".22"
+        strokeWidth="2"
+        fill="none"
       />
-      <g className={styles.drape}>
-        <path d="M195 195Q230 272 205 368H180Q208 277 184 195Z" fill={color} />
-        <path d="M505 195Q470 272 495 368H520Q492 277 516 195Z" fill={color} />
+      <path
+        d="M194 212Q272 170 350 196Q428 170 506 212"
+        stroke="#e6c27a"
+        strokeWidth="3"
+        fill="none"
+      />
+      <path
+        d="M196 215Q272 174 350 200Q428 174 504 215"
+        stroke="#f1d290"
+        strokeWidth="5"
+        strokeDasharray="1 4"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <circle cx="350" cy="146" r="7" fill={`url(#${id}-brass)`} />
+      <path d="M350 139V124" stroke="#c99a4a" strokeWidth="2" />
+      <path d="M346 126l4-8 4 8Z" fill="#e6c27a" />
+      <g className={styles.unfurl}>
+        <g className={styles.drape}>
+          {/* Sheer drapes gathered by brass tie-backs */}
+          {[0, 1].map((side) => (
+            <g
+              key={side}
+              transform={side ? "translate(700 0) scale(-1 1)" : undefined}
+            >
+              <path
+                d="M196 198Q238 250 214 292Q204 330 214 372H178Q190 330 192 292Q196 250 186 198Z"
+                fill={`url(#${id}-sheer)`}
+              />
+              <path
+                d="M192 204Q222 252 204 292M188 214Q206 254 196 292M206 300Q198 336 204 370M196 300Q190 336 190 370"
+                stroke="#fff3d6"
+                strokeOpacity=".28"
+                strokeWidth="1.2"
+                fill="none"
+              />
+              <path d="M187 288h22l-2 8h-18Z" fill={`url(#${id}-brass)`} />
+            </g>
+          ))}
+        </g>
       </g>
       {[0, 1, 2].map((strand) => (
         <g
           key={strand}
-          className={styles.garland}
-          style={{ animationDelay: `${strand * -0.7}s` }}
+          className={styles.drop}
+          style={{ animationDelay: `${0.25 + strand * 0.12}s` }}
         >
-          <path
-            d={`M${196 + strand * 101} 195q50 55 101 0`}
-            stroke="#64764e"
-            strokeWidth="2"
-          />
-          {Array.from({ length: 9 }, (_, i) => (
-            <Flower
-              key={i}
-              x={200 + strand * 101 + i * 12}
-              y={199 + Math.sin((i / 8) * Math.PI) * 26}
-              color={green ? "#eedbb3" : "#e8a326"}
-              size={0.65}
+          <g
+            className={styles.garland}
+            style={{ animationDelay: `${strand * -0.7}s` }}
+          >
+            <Garland
+              from={[200 + strand * 100, 206]}
+              to={[300 + strand * 100, 206]}
+              sag={50}
+              count={14}
+              size={11.5}
+              palette={green ? "jasmine" : "marigold"}
             />
-          ))}
+          </g>
         </g>
       ))}
-      {[196, 504].map((x) => (
-        <g key={x}>
-          <path d={`M${x} 190V330`} stroke="#819260" />
-          {Array.from({ length: 8 }, (_, i) => (
-            <Flower
-              key={i}
-              x={x}
-              y={199 + i * 17}
-              color={i % 2 ? "#f2c05a" : "#d98042"}
-              size={0.8}
-            />
-          ))}
+      {[196, 504].map((x, i) => (
+        <g
+          key={x}
+          className={styles.drop}
+          style={{ animationDelay: `${0.15 + i * 0.08}s` }}
+        >
+          <Garland
+            from={[x, 198]}
+            to={[x, 352]}
+            sag={0}
+            count={17}
+            size={10.5}
+            palette={green ? "jasmine" : "marigold"}
+            drop={false}
+          />
         </g>
       ))}
     </g>
@@ -195,9 +305,9 @@ function Haldi({ content }: { content: InvitationContent }) {
         outfit={content.outfits[1]}
         scale={0.9}
       />
-      <Character x={228} y={286} appearance={2} outfit={0} motion="toss" />
+      <Character x={228} y={286} appearance={2} outfit={13} motion="toss" />
       <g transform="translate(700 0) scale(-1 1)">
-        <Character x={228} y={286} appearance={3} outfit={2} motion="toss" />
+        <Character x={228} y={286} appearance={12} outfit={5} motion="toss" />
       </g>
       {[0, 1].map((side) => (
         <g
@@ -271,8 +381,8 @@ function Mehendi({ content }: { content: InvitationContent }) {
         x={374}
         y={282}
         scale={0.8}
-        appearance={2}
-        outfit={2}
+        appearance={10}
+        outfit={11}
         motion="henna"
       />
       <path d="M348 315L332 312L330 327Z" fill="#637343" />
@@ -479,7 +589,7 @@ function Sangeet({ content }: { content: InvitationContent }) {
       <Character
         x={212}
         y={298}
-        appearance={2}
+        appearance={15}
         outfit={2}
         scale={0.85}
         motion="dance"
@@ -513,52 +623,78 @@ function Sangeet({ content }: { content: InvitationContent }) {
   );
 }
 
+/*
+ * The wedding plays once as a short film each time the chapter opens:
+ * the baraat trots in and slows to a stop (0.2–4.2 s), a warm bloom of light
+ * carries the cut to the mandap (5.5 s), each partner lifts a varmala with a
+ * small anticipation before it lands and settles (6 s and 7.7 s), then petals
+ * burst and the couple leans in (9.6 s). Every element's resting style is its
+ * final pose, so reduced motion and paused previews show the finished moment.
+ */
 function Wedding({ content }: { content: InvitationContent }) {
   const { arriving, waiting } = ceremonyPartners(content.genders);
   return (
     <g>
       <g className={styles.baraat}>
-        <g data-wedding-role="waiting" data-partner={waiting}>
+        <g
+          className={styles.waitingPartner}
+          data-wedding-role="waiting"
+          data-partner={waiting}
+        >
           <Character
             x={477}
             y={274}
             appearance={content.characters[waiting]}
             outfit={content.outfits[waiting]}
           />
-          <path
-            d="M459 314q-5 38 18 42q23-4 18-42"
-            stroke="#68824d"
-            strokeWidth="4"
-          />
-          {Array.from({ length: 9 }, (_, i) => (
-            <Flower
-              key={i}
-              x={459 + i * 4.5}
-              y={316 + Math.sin((i / 8) * Math.PI) * 38}
-              color={i % 2 ? "#f4dcb0" : "#b2455d"}
-              size={0.55}
-            />
-          ))}
+          <Varmala cx={477} top={314} depth={38} halfWidth={17} size={7.6} />
         </g>
         <g className={styles.procession}>
-          <Character x={208} y={283} appearance={2} outfit={2} motion="dance" />
-          <Character
-            x={151}
-            y={302}
-            appearance={3}
-            outfit={1}
-            scale={0.8}
-            motion="drum"
-          />
-          <Dhol x={151} y={345} />
+          <g className={styles.stepBounce}>
+            <Character
+              x={208}
+              y={283}
+              appearance={18}
+              outfit={2}
+              motion="dance"
+            />
+          </g>
+          <g className={styles.stepBounce} style={{ animationDelay: "-.3s" }}>
+            <Character
+              x={151}
+              y={302}
+              appearance={3}
+              outfit={1}
+              scale={0.8}
+              motion="drum"
+            />
+            <Dhol x={151} y={345} />
+          </g>
           <g transform="translate(350 329)">
             <g className={styles.horse}>
-              <path
-                d="M-64 14L-59 61H-49L-40 19M15 17L25 61H36L32 9"
-                fill="#e0cbae"
-                stroke="#ac886b"
-                strokeWidth="2"
-              />
+              {/* Far legs sit behind the body in a deeper tone, so the trot reads as four legs. */}
+              <g
+                className={styles.legB}
+                style={{ transformOrigin: "-48px 16px" }}
+              >
+                <path
+                  d="M-56 14L-51 61H-41L-32 19"
+                  fill="#cdb393"
+                  stroke="#ac886b"
+                  strokeWidth="2"
+                />
+              </g>
+              <g
+                className={styles.legA}
+                style={{ transformOrigin: "30px 12px" }}
+              >
+                <path
+                  d="M23 15L33 61H44L40 9"
+                  fill="#cdb393"
+                  stroke="#ac886b"
+                  strokeWidth="2"
+                />
+              </g>
               <path d="M-63-17Q-92-9-91 29Q-79 9-64 4" fill="#735545" />
               <path
                 d="M-65-13Q-31-31 16-12L30-56L49-67L67-44L63-27L42-27L37 12Q-15 38-65 15Z"
@@ -566,6 +702,28 @@ function Wedding({ content }: { content: InvitationContent }) {
                 stroke="#bf9c7f"
                 strokeWidth="2"
               />
+              <g
+                className={styles.legA}
+                style={{ transformOrigin: "-52px 16px" }}
+              >
+                <path
+                  d="M-64 14L-59 61H-49L-40 19"
+                  fill="#e0cbae"
+                  stroke="#ac886b"
+                  strokeWidth="2"
+                />
+              </g>
+              <g
+                className={styles.legB}
+                style={{ transformOrigin: "24px 13px" }}
+              >
+                <path
+                  d="M15 17L25 61H36L32 9"
+                  fill="#e0cbae"
+                  stroke="#ac886b"
+                  strokeWidth="2"
+                />
+              </g>
               <path
                 d="M34-55L36-78L45-65M49-65L54-78L59-54"
                 fill="#fff0d5"
@@ -586,7 +744,11 @@ function Wedding({ content }: { content: InvitationContent }) {
               <circle cx="51" cy="-47" r="2.5" fill="#47372d" />
               <Flower x={37} y={-59} color="#dc9b37" />
             </g>
-            <g data-wedding-role="arriving" data-partner={arriving}>
+            <g
+              className={styles.rider}
+              data-wedding-role="arriving"
+              data-partner={arriving}
+            >
               <Character
                 x={-20}
                 y={-74}
@@ -618,58 +780,106 @@ function Wedding({ content }: { content: InvitationContent }) {
         </g>
       </g>
       <g className={styles.varmala}>
-        <Character
-          x={308}
-          y={274}
-          appearance={content.characters[0]}
-          outfit={content.outfits[0]}
-          motion="garland"
-        />
-        <g transform="translate(700 0) scale(-1 1)">
-          <Character
-            x={308}
-            y={274}
-            appearance={content.characters[1]}
-            outfit={content.outfits[1]}
-            motion="garland"
+        <g className={styles.varmalaCamera}>
+          <circle
+            className={styles.halo}
+            cx="350"
+            cy="300"
+            r="130"
+            fill="url(#wedding-halo)"
           />
-        </g>
-        {[0, 1].map((side) => (
-          <g
-            key={side}
-            transform={side ? "translate(700 0) scale(-1 1)" : undefined}
-          >
+          {[0, 1].map((side) => (
             <g
-              className={styles.exchange}
-              style={{ animationDelay: side ? "1.6s" : "0s" }}
+              key={side}
+              transform={side ? "translate(700 0) scale(-1 1)" : undefined}
+              style={
+                {
+                  "--garland-delay": side ? "1.7s" : "0s",
+                } as CSSProperties
+              }
             >
-              <path
-                d="M326 294Q322 348 350 348Q377 348 374 294"
-                stroke="#68824d"
-                strokeWidth="4"
-              />
-              {Array.from({ length: 11 }, (_, i) => (
-                <Flower
-                  key={i}
-                  x={350 - Math.cos((i / 10) * Math.PI) * 24}
-                  y={296 + Math.sin((i / 10) * Math.PI) * 47}
-                  color={i % 3 ? "#f4dcb0" : "#b2455d"}
-                  size={0.52}
+              <g className={styles.leanIn}>
+                <Character
+                  x={308}
+                  y={274}
+                  appearance={content.characters[side]}
+                  outfit={content.outfits[side]}
+                  motion="garland"
                 />
-              ))}
+                <g className={styles.garlandX}>
+                  <g className={styles.garlandY}>
+                    <Varmala cx={350} top={296} depth={48} halfWidth={23} />
+                  </g>
+                </g>
+              </g>
             </g>
+          ))}
+          <g className={styles.flame}>
+            <circle cx="350" cy="376" r="16" fill="url(#diya-glow)" />
           </g>
-        ))}
-        <path d="M334 391H368L361 409H341Z" fill="#aa7147" />
-        <g className={styles.flame}>
-          <path
-            d="M350 399Q327 385 347 367Q343 383 358 378Q371 393 350 399"
-            fill="#e8a036"
-          />
-          <path d="M350 398Q341 386 352 381Q351 390 357 391Z" fill="#ffe5a0" />
+          <Painted sprite="diya" x={350} y={393} size={34} />
+          <defs>
+            <radialGradient id="diya-glow">
+              <stop offset="0" stopColor="#ffe6a3" stopOpacity=".9" />
+              <stop offset="1" stopColor="#ffd27a" stopOpacity="0" />
+            </radialGradient>
+          </defs>
         </g>
+        <PetalShower />
       </g>
       <Petals />
+      <rect
+        className={styles.bloom}
+        width="700"
+        height="480"
+        fill="url(#wedding-bloom)"
+      />
+      <defs>
+        <radialGradient id="wedding-bloom" cx="0.5" cy="0.58" r="0.62">
+          <stop offset="0" stopColor="#fff7e2" />
+          <stop offset="0.55" stopColor="#ffe9c0" stopOpacity="0.92" />
+          <stop offset="1" stopColor="#f6d6a8" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="wedding-halo">
+          <stop offset="0" stopColor="#ffe7b0" stopOpacity="0.85" />
+          <stop offset="1" stopColor="#ffe7b0" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+    </g>
+  );
+}
+
+function PetalShower() {
+  return (
+    <g aria-hidden="true">
+      {Array.from({ length: 18 }, (_, i) => {
+        const x = 230 + ((i * 53) % 240);
+        const drift = ((i * 37) % 70) - 35;
+        return (
+          <g key={i} transform={`translate(${x} ${168 + (i % 5) * 9})`}>
+            <g
+              className={styles.showerPetal}
+              style={
+                {
+                  "--drift": `${drift}px`,
+                  "--fall": `${200 + (i % 4) * 22}px`,
+                  "--spin": `${(i % 2 ? 1 : -1) * (180 + i * 17)}deg`,
+                  animationDelay: `${9.55 + (i % 6) * 0.06}s`,
+                } as CSSProperties
+              }
+            >
+              <ellipse
+                rx="3.6"
+                ry="6.4"
+                fill={
+                  i % 3 === 0 ? "#f3bd38" : i % 3 === 1 ? "#c95f78" : "#fff0bc"
+                }
+                transform={`rotate(${i * 29})`}
+              />
+            </g>
+          </g>
+        );
+      })}
     </g>
   );
 }
@@ -930,85 +1140,74 @@ export function CeremonyArt({
         aria-hidden="true"
       >
         <g className="ceremony-cast">
-          {!["sangeet", "carnival", "pool-party"].includes(kind) && (
-            <Stage kind={kind} />
-          )}
-          {kind === "haldi" ? (
-            <Haldi content={content} />
-          ) : kind === "mehendi" ? (
-            <Mehendi content={content} />
-          ) : kind === "sangeet" ? (
-            <Sangeet content={content} />
-          ) : kind === "wedding" ? (
-            <Wedding content={content} />
-          ) : kind === "carnival" ||
-            kind === "pool-party" ||
-            kind === "grah-shanti" ? (
-            <AdditionalCelebration kind={kind} content={content} />
-          ) : (
-            <g>
-              <path
-                d="M258 402Q350 421 442 402"
-                stroke="#b88a4f"
-                strokeWidth="4"
-              />
-              <path
-                d="M277 426Q350 449 423 426"
-                stroke="#e7bd78"
-                strokeWidth="2"
-              />
-              {[284, 416].map((x) => (
-                <g key={x}>
-                  <path d={`M${x - 12} 392h24l-5 14h-14Z`} fill="#ad7441" />
+          <g className={styles.camera}>
+            {!["sangeet", "carnival", "pool-party"].includes(kind) && (
+              <Stage kind={kind} />
+            )}
+            <g className={kind === "wedding" ? undefined : styles.castIn}>
+              {kind === "haldi" ? (
+                <Haldi content={content} />
+              ) : kind === "mehendi" ? (
+                <Mehendi content={content} />
+              ) : kind === "sangeet" ? (
+                <Sangeet content={content} />
+              ) : kind === "wedding" ? (
+                <Wedding content={content} />
+              ) : kind === "carnival" ||
+                kind === "pool-party" ||
+                kind === "grah-shanti" ? (
+                <AdditionalCelebration kind={kind} content={content} />
+              ) : (
+                <g>
                   <path
-                    d={`M${x} 394q-12-11 0-28q12 17 0 28Z`}
-                    fill="#e8a036"
-                  />
-                  <path d={`M${x} 390q-5-7 1-13q5 9-1 13Z`} fill="#ffe5a0" />
-                </g>
-              ))}
-              <Character
-                x={322}
-                y={278}
-                appearance={content.characters[0]}
-                outfit={content.outfits[0]}
-              />
-              <Character
-                x={378}
-                y={278}
-                appearance={content.characters[1]}
-                outfit={content.outfits[1]}
-              />
-              {/* Flower malas and joined hands carry the wedding into the final portrait. */}
-              {[322, 378].map((x) => (
-                <g key={x}>
-                  <path
-                    d={`M${x - 13} 296q-8 35 13 43q21-8 13-43`}
-                    fill="none"
-                    stroke="#5f7848"
+                    d="M258 402Q350 421 442 402"
+                    stroke="#b88a4f"
                     strokeWidth="4"
                   />
-                  {Array.from({ length: 9 }, (_, i) => (
-                    <Flower
-                      key={i}
-                      x={x - 12 + i * 3}
-                      y={302 + Math.sin((i / 8) * Math.PI) * 32}
-                      color={i % 2 ? "#f5e1b8" : "#bb4860"}
-                      size={0.55}
-                    />
+                  <path
+                    d="M277 426Q350 449 423 426"
+                    stroke="#e7bd78"
+                    strokeWidth="2"
+                  />
+                  {[284, 416].map((x) => (
+                    <Painted key={x} sprite="diya" x={x} y={390} size={36} />
                   ))}
+                  <Character
+                    x={322}
+                    y={278}
+                    appearance={content.characters[0]}
+                    outfit={content.outfits[0]}
+                  />
+                  <Character
+                    x={378}
+                    y={278}
+                    appearance={content.characters[1]}
+                    outfit={content.outfits[1]}
+                  />
+                  {/* Flower malas and joined hands carry the wedding into the final portrait. */}
+                  {[322, 378].map((x) => (
+                    <g key={x}>
+                      <Varmala
+                        cx={x}
+                        top={298}
+                        depth={36}
+                        halfWidth={13}
+                        size={7.2}
+                      />
+                    </g>
+                  ))}
+                  <path
+                    d="M346 330q4 7 8 0"
+                    fill="none"
+                    stroke="#ad7456"
+                    strokeWidth="7"
+                    strokeLinecap="round"
+                  />
+                  <Petals />
                 </g>
-              ))}
-              <path
-                d="M346 330q4 7 8 0"
-                fill="none"
-                stroke="#ad7456"
-                strokeWidth="7"
-                strokeLinecap="round"
-              />
-              <Petals />
+              )}
             </g>
-          )}
+          </g>
         </g>
       </svg>
     </div>

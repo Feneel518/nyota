@@ -229,18 +229,26 @@
 }
 .canopy {
   position: absolute;
-  width: clamp(120px, 18vw, 290px);
-  height: 85%;
-  top: -4%;
-  opacity: 0.85;
+  width: clamp(110px, 15vw, 250px);
+  height: auto;
+  top: -3%;
+  opacity: 0.96;
+  /* Close to the lens: a touch of blur separates it from the courtyard. */
+  filter: blur(0.4px) drop-shadow(0 18px 24px rgb(40 12 22 / 0.18));
   transform-origin: top left;
   animation: canopy-sway 9s cubic-bezier(0.77, 0, 0.175, 1) infinite;
 }
 .canopy-left {
-  left: -6%;
+  left: -3%;
+}
+.canopy > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
 }
 .canopy-right {
-  right: -6%;
+  right: -3%;
   scale: -1 1;
   animation-delay: -4s;
 }
