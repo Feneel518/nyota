@@ -12,7 +12,15 @@ export type Sprite =
   | "leaf"
   | "diya"
   | "bell"
-  | "bougainvillea";
+  | "bougainvillea"
+  | "palm"
+  | "fern"
+  | "flower-pot"
+  | "peacock"
+  | "samai"
+  | "lantern"
+  | "banana"
+  | "kalash";
 
 /** Natural width / height of each sprite file. */
 const aspect: Record<Sprite, number> = {
@@ -24,6 +32,14 @@ const aspect: Record<Sprite, number> = {
   diya: 124 / 160,
   bell: 55 / 128,
   bougainvillea: 160 / 155,
+  palm: 209 / 300,
+  fern: 300 / 276,
+  "flower-pot": 282 / 300,
+  peacock: 125 / 300,
+  samai: 135 / 300,
+  lantern: 144 / 300,
+  banana: 276 / 300,
+  kalash: 263 / 300,
 };
 
 export function spritePath(sprite: Sprite) {
@@ -297,6 +313,66 @@ export function Varmala({
         y={round(top + depth + size * 0.55)}
         size={round(size * 1.3)}
       />
+    </g>
+  );
+}
+
+/** A prop standing on the floor: (x, ground) is the centre of its base. */
+function Standing({
+  sprite,
+  x,
+  ground,
+  height,
+  className,
+}: {
+  sprite: Sprite;
+  x: number;
+  ground: number;
+  height: number;
+  className?: string;
+}) {
+  return (
+    <g className={className}>
+      <ellipse
+        cx={x}
+        cy={ground - 1}
+        rx={height * aspect[sprite] * 0.42}
+        ry={height * 0.035 + 1}
+        fill="#3a1f27"
+        opacity=".22"
+      />
+      <Painted sprite={sprite} x={x} y={ground - height / 2} size={height} />
+    </g>
+  );
+}
+
+/**
+ * Set dressing in front of the painted courtyard: palms and a peacock on the
+ * left, a banana plant and flowers on the right, brass lamps and lanterns,
+ * and a row of diyas along the front edge. Kept to the sides so the couple
+ * and the mandap own the centre.
+ */
+export function SetDressing() {
+  return (
+    <g data-set-dressing="">
+      {/* Left side: seen on wide and portrait crops; the copy panel covers it on desktop. */}
+      <Standing sprite="fern" x={44} ground={458} height={74} />
+      <g className="courtyard-foliage" style={{ animationDelay: "-3s" }}>
+        <Standing sprite="banana" x={96} ground={414} height={124} />
+      </g>
+      <Standing sprite="lantern" x={196} ground={462} height={42} />
+      {/* Right side: the peacock on its brass lamp, a palm and flowers. */}
+      <g className="courtyard-foliage">
+        <Standing sprite="palm" x={636} ground={418} height={170} />
+      </g>
+      <Standing sprite="samai" x={566} ground={440} height={86} />
+      <Standing sprite="peacock" x={580} ground={400} height={112} />
+      <Standing sprite="flower-pot" x={616} ground={466} height={68} />
+      <Standing sprite="lantern" x={534} ground={468} height={40} />
+      <Standing sprite="kalash" x={668} ground={470} height={42} />
+      {[252, 296, 404, 448].map((dx) => (
+        <Standing key={dx} sprite="diya" x={dx} ground={474} height={20} />
+      ))}
     </g>
   );
 }

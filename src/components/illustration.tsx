@@ -1,6 +1,7 @@
 import type { InvitationContent } from "@/lib/content";
 import type { ReactNode } from "react";
 import { Character } from "./character";
+import { SetDressing } from "./painted";
 export { Character };
 import { architectureNames, ThemeArchitecture } from "./theme-architecture";
 const palettes = {
@@ -125,6 +126,7 @@ export function Courtyard({
           />
           {/* Warm haze settles the painted courtyard behind the illustrated cast. */}
           <rect width="700" height="480" fill="url(#plate-haze)" />
+          <SetDressing />
           <defs>
             <linearGradient id="plate-haze" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor="#fbe9dc" stopOpacity=".12" />

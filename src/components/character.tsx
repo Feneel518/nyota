@@ -197,6 +197,11 @@ export function Character({
   const flared = attire.shape !== "straight";
   const clothes = occasion === "sangeet" ? attire.sangeet : attire.color;
   const trim = attire.trim;
+  const bridal = attire.detail === "bridal";
+  const groom = attire.detail === "groom";
+  const veil = "veil" in attire ? attire.veil : clothes;
+  const safa = "safa" in attire ? attire.safa : "#9a2f49";
+  const stole = "stole" in attire ? attire.stole : trim;
   const hem =
     attire.detail === "sash" ? 80 : attire.detail === "waistcoat" ? 62 : 74;
   const skirt = saree
@@ -224,6 +229,31 @@ export function Character({
       <Shading />
       <ellipse cx="0" cy="104.5" rx="26" ry="5.2" fill="url(#nyota-shadow)" />
       <g className={`character-body character-${motion}`}>
+        {bridal && (
+          <g>
+            {/* The dupatta worn as a veil falls behind both shoulders. */}
+            <path
+              d="M-11.6-12Q-19 14-22.6 66L-13.6 64Q-14 24-8 2ZM11.6-12Q19 14 22.6 66L13.6 64Q14 24 8 2Z"
+              fill={veil}
+              opacity=".9"
+              {...outline}
+            />
+            <path
+              d="M-22.2 65Q-19 14-11.8-11M22.2 65Q19 14 11.8-11"
+              stroke={GOLD}
+              strokeWidth="2.2"
+              fill="none"
+            />
+            <path
+              d="M-22.2 65Q-19 14-11.8-11M22.2 65Q19 14 11.8-11"
+              stroke={GOLD_LIGHT}
+              strokeWidth="1"
+              strokeDasharray="0.1 1.8"
+              strokeLinecap="round"
+              fill="none"
+            />
+          </g>
+        )}
         {/* Long hair falls behind the shoulders. */}
         {(style === "waves" || style === "braid" || style === "halfup") && (
           <g>
@@ -349,6 +379,45 @@ export function Character({
                 ))}
               </g>
             )}
+            {bridal && (
+              <g>
+                {/* Kalis: gold panel seams, with rows of woven butas between them */}
+                <g stroke={GOLD} strokeOpacity=".75" strokeWidth=".7">
+                  {[-3, -2, -1, 0, 1, 2, 3].map((i) => (
+                    <path
+                      key={i}
+                      d={`M${i * 3.1} 34Q${i * 6.6} 64 ${i * 9} ${95 - Math.abs(i) * 0.8}`}
+                      fill="none"
+                    />
+                  ))}
+                </g>
+                {[42, 52, 62, 72].map((ry, row) =>
+                  Array.from({ length: 5 + row }, (_, k) => {
+                    const spread = 9 + row * 4.4;
+                    const bx = -spread + ((2 * spread) / (4 + row)) * k;
+                    return (
+                      <Buta
+                        key={`${row}-${k}`}
+                        x={bx}
+                        y={ry + (k % 2) * 2}
+                        fill={GOLD_LIGHT}
+                        s={0.58 + row * 0.06}
+                      />
+                    );
+                  }),
+                )}
+                {/* Heavy kalidar hem: two zari bands around a row of motifs */}
+                <Border d="M-24.6 79Q0 88.6 24.6 79" trim={trim} width={2} />
+                <path
+                  d="M-26.4 84.6Q0 95 26.4 84.6"
+                  stroke={GOLD}
+                  strokeOpacity=".9"
+                  strokeWidth="4.6"
+                  strokeDasharray="1.8 1.2"
+                  fill="none"
+                />
+              </g>
+            )}
             {saree ? (
               <g>
                 {/* Front pleats tucked at the waist */}
@@ -424,6 +493,16 @@ export function Character({
               fill="none"
             />
             <path d="M0 33.2l1.2 1.6-1.2 1.8-1.2-1.8Z" fill={GOLD} />
+            {bridal &&
+              [
+                [-8, 20],
+                [8, 20],
+                [-9.6, 27],
+                [0, 25.4],
+                [9.6, 27],
+              ].map(([bx, by], i) => (
+                <circle key={i} cx={bx} cy={by} r=".9" fill={GOLD_LIGHT} />
+              ))}
           </g>
         ) : (
           <g>
@@ -541,7 +620,34 @@ export function Character({
                 />
               </g>
             )}
-            {(attire.detail === "brocade" || attire.detail === "sash") && (
+            {groom && (
+              <g>
+                {/* Self-woven brocade */}
+                {[
+                  [-12.6, 25],
+                  [-7, 34],
+                  [-13, 44],
+                  [-7.4, 54],
+                  [-12.6, 64],
+                  [7.6, 27],
+                  [13, 37],
+                  [7.6, 47],
+                  [13, 57],
+                  [8, 67],
+                ].map(([bx, by], i) => (
+                  <Buta key={i} x={bx} y={by} fill={trim} s={0.85} />
+                ))}
+                {/* Pocket square */}
+                <path d="M-12.4 25.4h5.4l-.6 2.6h-4.2Z" fill="#b5283e" />
+                <path
+                  d="M-11.6 25.4l1.4-2 1.2 2 1.4-1.6.6 1.6"
+                  fill="#d24a5c"
+                />
+              </g>
+            )}
+            {(attire.detail === "brocade" ||
+              attire.detail === "sash" ||
+              groom) && (
               /* A long mala of pearls with a single ruby */
               <g>
                 <path
@@ -558,12 +664,12 @@ export function Character({
             {/* Mojari with a curled toe */}
             <path
               d="M-10.6 97.4Q-15 99-17.6 103.6Q-10 105-3.2 103.8V98Z"
-              fill="#6b3b28"
+              fill={groom ? GOLD : "#6b3b28"}
               {...outline}
             />
             <path
               d="M3.4 98V103.8Q10 105 17.6 103.6Q15 99 10.6 97.4Z"
-              fill="#6b3b28"
+              fill={groom ? GOLD : "#6b3b28"}
               {...outline}
             />
             <path
@@ -617,11 +723,26 @@ export function Character({
                     strokeWidth="1.6"
                   />
                   {/* Bangles: gold with a couple of glass ones for colour */}
-                  {[46.4, 48.2, 50, 51.8].map((by, i) => (
+                  {(bridal
+                    ? [40.6, 42.4, 44.2, 46, 47.8, 49.6, 51.4]
+                    : [46.4, 48.2, 50, 51.8]
+                  ).map((by, i) => (
                     <path
                       key={by}
                       d={`M-20.6 ${by}h4.4`}
-                      stroke={i === 1 ? "#b53b54" : i === 2 ? GOLD_LIGHT : GOLD}
+                      stroke={
+                        bridal
+                          ? i % 3 === 1
+                            ? "#f6ead8"
+                            : i % 3 === 2
+                              ? GOLD
+                              : "#b3202e"
+                          : i === 1
+                            ? "#b53b54"
+                            : i === 2
+                              ? GOLD_LIGHT
+                              : GOLD
+                      }
                       strokeWidth="1.1"
                       strokeLinecap="round"
                     />
@@ -650,6 +771,43 @@ export function Character({
           </g>
         ))}
 
+        {groom && (
+          <g>
+            {/* Stole around the neck, falling over both shoulders to the knee */}
+            {[-1, 1].map((side) => (
+              <g key={side} transform={side > 0 ? "scale(-1 1)" : undefined}>
+                <path
+                  d="M-6.6 11.4Q-15 13-16.4 22Q-17.2 50-16 84L-9.6 85Q-10.4 52-9.6 24Q-9 17-5.4 14Z"
+                  fill={stole}
+                  {...outline}
+                />
+                <path
+                  d="M-6.6 11.4Q-15 13-16.4 22Q-17.2 50-16 84L-9.6 85Q-10.4 52-9.6 24Q-9 17-5.4 14Z"
+                  fill="url(#nyota-form)"
+                />
+                <path d="M-16 84L-9.6 85" stroke={GOLD} strokeWidth="2" />
+                <path
+                  d="M-16.2 80.4L-9.8 81.2M-12.8 30Q-13.4 56-12.8 78"
+                  stroke={GOLD_LIGHT}
+                  strokeOpacity=".7"
+                  strokeWidth=".7"
+                  fill="none"
+                />
+              </g>
+            ))}
+          </g>
+        )}
+        {bridal && (
+          <g>
+            {/* Dupatta pinned at the left shoulder, draped over the arm */}
+            <path
+              d="M-12.4 14Q-20.6 34-21.4 58L-14.6 60Q-14 38-8.6 20Z"
+              fill={veil}
+              opacity=".78"
+            />
+            <path d="M-21.4 58L-14.6 60" stroke={GOLD} strokeWidth="2" />
+          </g>
+        )}
         {attire.detail === "pallu" && (
           <g>
             {/* ...and across the body to the right hip. */}
@@ -719,6 +877,36 @@ export function Character({
               fill="none"
             />
             <path d="M0 17.2l1.5 1.9-1.5 2.1-1.5-2.1Z" fill="#b53b54" />
+            {bridal && (
+              <g>
+                {/* Rani haar: a long layered necklace with emerald drops */}
+                <path
+                  d="M-7.6 13.4Q0 27 7.6 13.4"
+                  stroke={GOLD}
+                  strokeWidth="1.4"
+                  fill="none"
+                />
+                <path
+                  d="M-7.6 13.4Q0 27 7.6 13.4"
+                  stroke="#fff4dc"
+                  strokeWidth=".6"
+                  strokeDasharray="0.1 1.3"
+                  strokeLinecap="round"
+                  fill="none"
+                />
+                {[-4.4, -2, 2, 4.4].map((dx) => (
+                  <circle
+                    key={dx}
+                    cx={dx}
+                    cy={20.6 - Math.abs(dx) * 0.9}
+                    r=".7"
+                    fill="#2f8a6a"
+                  />
+                ))}
+                <path d="M0 22l2 2.4-2 2.8-2-2.8Z" fill={GOLD} />
+                <circle cx="0" cy="24.5" r=".8" fill="#2f8a6a" />
+              </g>
+            )}
           </g>
         )}
 
@@ -1020,6 +1208,81 @@ export function Character({
             </g>
           )}
 
+          {bridal && (
+            <g>
+              {/* Veil over the head, framing the face, with a zari edge */}
+              <path
+                d="M-12.4-3Q-14.6-24.6 0-25Q14.6-24.6 12.4-3Q11.4-17 0-18.6Q-11.4-17-12.4-3Z"
+                fill={veil}
+                opacity=".88"
+                {...outline}
+              />
+              <path
+                d="M-12.4-3Q-11.4-17 0-18.6Q11.4-17 12.4-3"
+                stroke={GOLD}
+                strokeWidth="1.8"
+                fill="none"
+              />
+              <path
+                d="M-12.4-3Q-11.4-17 0-18.6Q11.4-17 12.4-3"
+                stroke={GOLD_LIGHT}
+                strokeWidth=".8"
+                strokeDasharray="0.1 1.6"
+                strokeLinecap="round"
+                fill="none"
+              />
+              {/* Maang tikka and nath */}
+              <path d="M0-18.4V-14.6" stroke={GOLD} strokeWidth=".6" />
+              <circle cx="0" cy="-13.4" r="1.6" fill={GOLD} />
+              <circle cx="0" cy="-13.4" r=".7" fill="#2f8a6a" />
+              <circle
+                cx="2.4"
+                cy="1.8"
+                r="1.7"
+                stroke={GOLD}
+                strokeWidth=".55"
+                fill="none"
+              />
+              <path
+                d="M4 1.6Q7.4 0 9.6-1.6"
+                stroke={GOLD_LIGHT}
+                strokeWidth=".4"
+                strokeDasharray="0.1 .8"
+                strokeLinecap="round"
+                fill="none"
+              />
+            </g>
+          )}
+          {groom && occasion !== "baraat" && (
+            <g>
+              {/* Safa with a jewelled brooch */}
+              <path
+                d="M-12.2-9.4Q-14-24.6 0-25.8Q14-24.6 12.2-9.4Q6-14.4 0-14Q-6-14.4-12.2-9.4Z"
+                fill={safa}
+                {...outline}
+              />
+              <path
+                d="M-12.2-9.4Q-14-24.6 0-25.8Q14-24.6 12.2-9.4Q6-14.4 0-14Q-6-14.4-12.2-9.4Z"
+                fill="url(#nyota-form)"
+              />
+              <path
+                d="M-11.6-12.4Q-1-21 11.4-17M-12-16.6Q0-24 10.4-21.6M-9.6-21.4Q1-26 8-24.4"
+                stroke="#fff"
+                strokeOpacity=".28"
+                strokeWidth="1"
+                fill="none"
+              />
+              <path
+                d="M-12-10.2Q0-15.2 12-10.2"
+                stroke={GOLD}
+                strokeWidth="1.2"
+                fill="none"
+              />
+              <path d="M4.2-26Q2-33 6-35.4Q7.6-31 5.4-25.6Z" fill="#fff6dc" />
+              <circle cx="4.2" cy="-22.2" r="2.2" fill={GOLD} />
+              <circle cx="4.2" cy="-22.2" r="1" fill="#b53b54" />
+            </g>
+          )}
           {beard && (
             <g className="character-beard" data-beard={beard} fill={hair}>
               {beard === "moustache" ? (
@@ -1049,7 +1312,7 @@ export function Character({
               {/* Safa with a jewelled kalgi and plume */}
               <path
                 d="M-12.2-9.4Q-14-24.6 0-25.8Q14-24.6 12.2-9.4Q6-14.4 0-14Q-6-14.4-12.2-9.4Z"
-                fill="#9a2f49"
+                fill={safa}
                 {...outline}
               />
               <path

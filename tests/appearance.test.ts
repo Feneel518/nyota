@@ -36,12 +36,13 @@ describe("Invitation appearance choices", () => {
     },
   );
 
-  it("offers ten looks and ten outfits for each gender, never mixed", () => {
+  it("offers ten looks and twelve outfits for each gender, never mixed", () => {
     for (const gender of ["female", "male"] as const) {
       const looks = optionsFor(characterOptions, gender);
       const outfits = optionsFor(outfitOptions, gender);
       expect(looks).toHaveLength(10);
-      expect(outfits).toHaveLength(10);
+      // Ten everyday outfits plus two bridal or groom outfits each.
+      expect(outfits).toHaveLength(12);
       for (const index of looks)
         expect(characterOptions[index].gender).toBe(gender);
       for (const index of outfits)
@@ -68,7 +69,7 @@ describe("Invitation appearance choices", () => {
   it("saves and publishes every choice for both partners without changing its ID", () => {
     // IDs are persisted: older choices keep their index, new ones are appended.
     expect(characterOptions).toHaveLength(20);
-    expect(outfitOptions).toHaveLength(20);
+    expect(outfitOptions).toHaveLength(24);
     const last = characterOptions.length - 1;
     for (const theme of themes) {
       for (let appearance = 0; appearance <= last; appearance++) {
@@ -83,7 +84,7 @@ describe("Invitation appearance choices", () => {
     }
   });
 
-  it.each([-1, 20, 1.5, NaN])(
+  it.each([-1, 24, 1.5, NaN])(
     "rejects invalid saved choice %s for either partner",
     (invalid) => {
       for (const field of ["characters", "outfits"] as const) {

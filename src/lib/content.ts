@@ -296,7 +296,8 @@ export function emptyContent(): InvitationContent {
     theme: "royal",
     characters: [0, 1],
     genders: ["female", "male"],
-    outfits: [0, 1],
+    // New invitations start in the bridal lehenga and the groom's sherwani.
+    outfits: [20, 22],
     music: "none",
     photos: [],
     events: [event],
@@ -324,7 +325,7 @@ export const demoContent: InvitationContent = {
   theme: "royal",
   characters: [0, 1],
   genders: ["female", "male"],
-  outfits: [0, 1],
+  outfits: [20, 22],
   music: "courtyard",
   photos: [],
   mainEventId: "00000000-0000-4000-8000-000000000002",
